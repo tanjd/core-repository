@@ -20,9 +20,9 @@
       ]
     },
     "lint": {
-      "executor": "@nx/eslint:lint",
       "outputs": [
-        "{options.outputPath}"
+        "{projectRoot}/{options.outputPath}",
+        "{options.cwd ?? .}/{options.o ?? options.output-file}"
       ]
     }
   }

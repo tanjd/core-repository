@@ -180,12 +180,17 @@ scratch script, not to block work on one existing everywhere.
   `make check-required-targets` (`tools/check-required-targets.sh`) to catch a project that's
   missing its tag and/or target; it derives the expected set from `go.mod`/`pyproject.toml`
   presence on disk, not from the tag itself, so an untagged project still gets caught.
-- **Inferred tasks**: `@nx/next`, `@nx/vite`, `@nx/playwright`, `@nx/eslint`,
-  `@nx/jest`, and `@nx-go/nx-go` are registered Nx plugins (`nx.json` →
-  `plugins`) that auto-register targets from config files already present in
-  a project (`next.config.js`, `vite.config.js`, `playwright.config.ts`,
-  `eslint.config.mjs`, `jest.config.ts`) — no need to hand-write those
-  targets for a new TS app/lib. Go and Python have no such plugin coverage
+- **Inferred tasks**: `@nx/next`, `@nx/vite`, `@nx/vitest`, `@nx/playwright`, `@nx/eslint`,
+  `@nx/jest`, `@nx/js/typescript` (`typecheck`), and `@nx-go/nx-go` are registered Nx plugins
+  (`nx.json` → `plugins`) that auto-register targets from config files already present in
+  a project (`next.config.*`, `vite.config.js`, `playwright.config.ts`,
+  `eslint.config.mjs`, `jest.config.ts`, `tsconfig.json`) — no need to hand-write those
+  targets for a new TS app/lib. Nx 24 removed the old `@nx/next`/`@nx/eslint`/`@nx/jest`
+  executors, so `project.json` only carries overrides on top of inferred targets (e.g. the Next
+  apps' `"args": ["--webpack"]` on `build`/`serve`, which keeps webpack rather than Next 16's
+  Turbopack default — drop it deliberately if switching bundlers, not by accident). Next build
+  output is Next's default `apps/<app>/.next` (not `dist/`); the Dockerfiles copy from there.
+  Go and Python have no such plugin coverage
   for their language-specific targets, so those are hand-defined
   `nx:run-commands` targets in `project.json` instead (see
   `apps/food-maps-backend/CLAUDE.md` and `.claude/rules/python.md`).
@@ -252,18 +257,14 @@ scratch script, not to block work on one existing everywhere.
 
 ## Known gaps / deferred work
 
-- Nx is capped below 23.0.0 (currently 22.7.8), not latest — see
-  `apps/food-maps-backend/CLAUDE.md` for why (its Go plugin blocks the
-  upgrade). Before running `make upgrade-nx` (or `nx migrate latest`) again,
-  check `npm view @nx-go/nx-go dependencies` for its `@nx/devkit` range
-  first, and pin the migration to a specific 22.x version rather than
-  `latest`, which may already be 23+. As of nx-go 4.1.1 (2026-06-24) this is
-  still blocked, not fixed — that release _tightened_ the range from `>= 20
-  < 24` to `>= 20 < 23` (the maintainer's words: an earlier version wrongly
-  allowed Nx 23 and broke in CI). Real Nx 23 support needs devkit 23's
-  breaking export changes, deferred to nx-go's next major version — so don't
-  be misled by a changelog entry that says "Add Nx 23 support," which refers
-  to this range fix, not actual compatibility.
+- Nx moves in lockstep with `@nx-go/nx-go` (its Go plugin, used by `food-maps-backend` and
+  `bookshelf-backend`): nx-go's `@nx/devkit` range decides the highest usable Nx. Nx was capped
+  below 23 until nx-go 24.0.0 (devkit `^24`) shipped; it's now on 24.1.x. Before any Nx bump,
+  check `npm view @nx-go/nx-go dependencies` first and `nx migrate` to a specific version, one
+  major at a time — not `make upgrade-nx`/`nx migrate latest` blindly. From Nx 24, `nx migrate
+  --run-migrations` runs as a step-by-step orchestrator (`.nx/migrate-runs/`, gitignored) that
+  makes its own `[nx migration]` checkpoint commits **without running Husky** — squash them into
+  a normal commit (which does run the hooks) before pushing.
 - Module boundary tags/`depConstraints` are documented as a convention (see
   "Nx conventions") but not applied to any `project.json` yet — adopt when
   the first cross-domain project (e.g. a migrated bot) makes enforcement

@@ -46,7 +46,7 @@ COPY --link . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN pnpm exec nx build ledger-lens --configuration=production
+RUN pnpm exec nx build ledger-lens
 
 # -----------------------------------------------------------------------------
 # Stage 3: runtime — minimal image with standalone output
@@ -65,13 +65,13 @@ ENV HOSTNAME="0.0.0.0"
 # Next's standalone tracer preserves the workspace-relative path for a
 # monorepo project — server.js lands at apps/ledger-lens/server.js, not at
 # the standalone root, with node_modules hoisted to the root alongside it.
-# server.js does process.chdir(__dirname) (apps/ledger-lens/) and then resolves
-# the baked-in distDir ("./../../dist/apps/ledger-lens/.next") relative to that
-# cwd — i.e. it reads static assets from dist/apps/ledger-lens/.next/static, not
-# apps/ledger-lens/.next/static. public/ isn't affected: Next resolves it
-# relative to `dir` (apps/ledger-lens/) directly, not through distDir.
-COPY --from=builder --chown=appuser:appuser /app/dist/apps/ledger-lens/.next/standalone ./
-COPY --from=builder --chown=appuser:appuser /app/dist/apps/ledger-lens/.next/static ./dist/apps/ledger-lens/.next/static
+# server.js does process.chdir(__dirname) (apps/ledger-lens/) and resolves the
+# default distDir (.next) relative to that, so static assets belong at
+# apps/ledger-lens/.next/static. (Before Nx 24 the removed @nx/next:build executor
+# redirected output to dist/apps/ledger-lens/.next; the inferred `next build` keeps
+# Next's default location inside the app.)
+COPY --from=builder --chown=appuser:appuser /app/apps/ledger-lens/.next/standalone ./
+COPY --from=builder --chown=appuser:appuser /app/apps/ledger-lens/.next/static ./apps/ledger-lens/.next/static
 COPY --from=builder --chown=appuser:appuser /app/apps/ledger-lens/public ./apps/ledger-lens/public
 
 USER appuser

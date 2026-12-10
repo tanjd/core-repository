@@ -1,12 +1,10 @@
 import { createRequire } from "module";
-import { composePlugins, withNx } from "@nx/next";
-import type { WithNxOptions } from "@nx/next/plugins/with-nx";
+import type { NextConfig } from "next";
 
 const require = createRequire(import.meta.url);
 const { version } = require("./package.json") as { version: string };
 
-const nextConfig: WithNxOptions = {
-  nx: {},
+const nextConfig: NextConfig = {
   // Required for the Docker image — generates .next/standalone + server.js
   output: "standalone",
   // API proxy is handled by src/app/api/[...path]/route.ts so that
@@ -16,6 +14,4 @@ const nextConfig: WithNxOptions = {
   },
 };
 
-const plugins = [withNx];
-
-export default composePlugins(...plugins)(nextConfig);
+export default nextConfig;

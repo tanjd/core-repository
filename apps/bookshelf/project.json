@@ -6,24 +6,14 @@
   "tags": [],
   "targets": {
     "build": {
-      "configurations": {
-        "development": {
-          "outputPath": "apps/bookshelf"
-        },
-        "production": {}
-      },
-      "defaultConfiguration": "production",
       "dependsOn": [
         "generate-changelog"
       ],
-      "executor": "@nx/next:build",
       "options": {
-        "outputPath": "dist/apps/bookshelf",
-        "webpack": true
-      },
-      "outputs": [
-        "{options.outputPath}"
-      ]
+        "args": [
+          "--webpack"
+        ]
+      }
     },
     "dev": {
       "executor": "nx:run-commands",
@@ -42,30 +32,14 @@
     "lint": {
       "dependsOn": [
         "generate-changelog"
-      ],
-      "executor": "@nx/eslint:lint",
-      "outputs": [
-        "{options.outputFile}"
       ]
     },
     "serve": {
-      "configurations": {
-        "development": {
-          "buildTarget": "bookshelf:build:development",
-          "dev": true
-        },
-        "production": {
-          "buildTarget": "bookshelf:build:production",
-          "dev": false
-        }
-      },
-      "defaultConfiguration": "development",
-      "executor": "@nx/next:server",
       "options": {
-        "buildTarget": "bookshelf:build",
-        "dev": true,
-        "port": 3000,
-        "webpack": true
+        "args": [
+          "--webpack"
+        ],
+        "port": 3000
       }
     },
     "test": {

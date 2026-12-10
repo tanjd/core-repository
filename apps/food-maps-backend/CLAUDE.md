@@ -22,14 +22,12 @@ cross-cutting conventions (Nx, deployment, release process).
 
 ## Known gaps
 
-- Nx is capped below 23.0.0 workspace-wide because of this app: `@nx-go/nx-go` (its Go plugin) has
-  zero versions supporting Nx 23+ as of this writing (confirmed by `nx show projects` crashing
-  entirely, not just Go targets, under 23.1.0) — currently on 22.7.8 (bumped from 22.2.2 for a
-  Dependabot-flagged `nx` CVE; `@nx-go/nx-go`'s `@nx/devkit` peer range was `>= 20 < 23` at the
-  time, confirmed via the check below before migrating). Before running `make upgrade-nx` (or
-  `nx migrate latest`) again, check `npm view @nx-go/nx-go dependencies` for its `@nx/devkit`
-  range first — `nx migrate latest` on its own is not safe here, since "latest" may already be
-  23+; pin the migration to a specific 22.x version instead (`nx migrate 22.x.y`).
+- Nx's version is gated workspace-wide by this app's Go plugin, `@nx-go/nx-go`: its `@nx/devkit`
+  range decides the highest usable Nx. It blocked Nx 23 for months (`nx show projects` crashed
+  entirely, not just Go targets, under 23.1.0 with nx-go 4.x); nx-go 24.0.0 (devkit `^24`) lifted
+  that, and the workspace is now on Nx 24.1.x. Before the next Nx bump, check `npm view
+  @nx-go/nx-go dependencies` and pin `nx migrate` to a version inside that range — see root
+  `CLAUDE.md`'s "Known gaps".
 
 Dockerized (GHCR) and versioned independently via `nx release` (`release.projects` in root
 `nx.json`) — already bootstrapped; every push to `main` versions it automatically.

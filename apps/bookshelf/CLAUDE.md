@@ -39,11 +39,13 @@ Dockerized (GHCR) and versioned independently via `nx release` (`release.project
 own version history (that wasn't preserved either) — current version is whatever
 `apps/bookshelf/CHANGELOG.md`'s latest entry says, not necessarily `0.x`.
 
-`next.config.ts` was rewritten to wrap the config in `@nx/next`'s `withNx`/`composePlugins` (the
-source repo used a plain `NextConfig` export) — without it, `@nx/next:build` silently doesn't emit
-`.next/standalone` under `dist/apps/bookshelf`, which broke the Docker build's `COPY` steps. Same
-`nx: {}` + `composePlugins(withNx)` shape as `apps/ledger-lens/next.config.ts` and
-`apps/food-maps/next.config.mjs`; `images.remotePatterns` (Open Library / Google Books cover
+`next.config.ts` is a plain `NextConfig` export. It was briefly wrapped in `@nx/next`'s
+`withNx`/`composePlugins` so the old `@nx/next:build` executor would emit `.next/standalone` under
+`dist/apps/bookshelf`; Nx 24 removed both the executor and the helpers' behavior, so `build`/`serve`
+are now inferred by `@nx/next/plugin` (`next build --webpack` / `next dev --webpack`, args set in
+`project.json` to keep webpack rather than Next 16's Turbopack default) and output stays at Next's
+default `apps/bookshelf/.next` — the Dockerfile's `COPY` steps read from there. Same shape as
+`apps/ledger-lens` and `apps/food-maps`. `images.remotePatterns` (Open Library / Google Books cover
 hosts) and `output: "standalone"` were preserved from the source repo's config.
 
 ## Frontend design
