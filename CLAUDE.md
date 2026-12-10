@@ -187,8 +187,11 @@ scratch script, not to block work on one existing everywhere.
   `eslint.config.mjs`, `jest.config.ts`, `tsconfig.json`) — no need to hand-write those
   targets for a new TS app/lib. Nx 24 removed the old `@nx/next`/`@nx/eslint`/`@nx/jest`
   executors, so `project.json` only carries overrides on top of inferred targets (e.g. the Next
-  apps' `"args": ["--webpack"]` on `build`/`serve`, which keeps webpack rather than Next 16's
-  Turbopack default — drop it deliberately if switching bundlers, not by accident). Next build
+  apps' `serve` port). The Next apps build with Next 16's default Turbopack bundler (roughly 4x
+  faster than webpack for `bookshelf`). They used to pin `--webpack`, because Turbopack
+  hard-failed on `@nx/devkit`'s optional requires pulled in through `withNx`. Nx 24 removed
+  `withNx` from the Next configs, so that blocker is gone. Don't wrap a Next config in an
+  `@nx/next` helper again without checking that a Turbopack build still passes. Next build
   output is Next's default `apps/<app>/.next` (not `dist/`); the Dockerfiles copy from there.
   Go and Python have no such plugin coverage
   for their language-specific targets, so those are hand-defined

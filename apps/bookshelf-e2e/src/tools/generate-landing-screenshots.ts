@@ -11,7 +11,7 @@
 //     ENV=dev JWT_SECRET=screenshot-gen-secret-do-not-use-in-production \
 //     CORS_ORIGINS=http://localhost:3000 FRONTEND_ORIGIN=http://localhost:3000 \
 //     SMTP_HOST= go run ./cmd/server
-//   pnpm exec next build apps/bookshelf --webpack && pnpm exec next start apps/bookshelf --port 3000
+//   pnpm exec next build apps/bookshelf && pnpm exec next start apps/bookshelf --port 3000
 //
 // Then from the repo root: pnpm exec tsx apps/bookshelf-e2e/src/tools/generate-landing-screenshots.ts
 import { chromium } from "@playwright/test";

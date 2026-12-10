@@ -5,13 +5,6 @@
   "sourceRoot": "apps/ledger-lens",
   "tags": [],
   "targets": {
-    "build": {
-      "options": {
-        "args": [
-          "--webpack"
-        ]
-      }
-    },
     "dev": {
       "executor": "nx:run-commands",
       "options": {
@@ -22,9 +15,6 @@
     "docker-push": {},
     "serve": {
       "options": {
-        "args": [
-          "--webpack"
-        ],
         "port": 3000
       }
     }

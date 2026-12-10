@@ -35,7 +35,7 @@
         "{workspaceRoot}/tsconfig.base.json"
       ],
       "options": {
-        "command": "pnpm exec tsx apps/bookshelf/scripts/generate-changelog.ts && pnpm exec next build apps/bookshelf --webpack",
+        "command": "pnpm exec tsx apps/bookshelf/scripts/generate-changelog.ts && pnpm exec next build apps/bookshelf",
         "cwd": "{workspaceRoot}"
       },
       "outputs": [

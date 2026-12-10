@@ -8,12 +8,7 @@
     "build": {
       "dependsOn": [
         "generate-changelog"
-      ],
-      "options": {
-        "args": [
-          "--webpack"
-        ]
-      }
+      ]
     },
     "dev": {
       "executor": "nx:run-commands",
@@ -36,9 +31,6 @@
     },
     "serve": {
       "options": {
-        "args": [
-          "--webpack"
-        ],
         "port": 3000
       }
     },

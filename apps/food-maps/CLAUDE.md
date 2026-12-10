@@ -11,13 +11,6 @@ Playwright drives this app over HTTP rather than importing it).
 Not Dockerized, and not in `nx.json`'s `release.projects` — nothing here is deployed by this
 repo's own CI (or anywhere else) yet.
 
-## Known gaps
-
-- Build/serve targets pin `"webpack": true` in `project.json` — Turbopack (Next 16's default)
-  can't build this workspace because it hard-fails on `@nx/devkit`'s optional
-  Angular-schematics-adapter requires, where webpack just skips them gracefully. Revisit once
-  `@nx/next` catches up.
-
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

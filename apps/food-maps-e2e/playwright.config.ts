@@ -33,7 +33,7 @@ export default defineConfig({
    * directly makes it the process Playwright owns, so teardown reliably
    * kills the whole tree. */
   webServer: {
-    command: "pnpm exec next dev apps/food-maps --port 3000 --webpack",
+    command: "pnpm exec next dev apps/food-maps --port 3000",
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     cwd: workspaceRoot,
