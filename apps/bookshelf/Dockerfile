@@ -9,12 +9,13 @@ FROM node:26-slim AS deps
 WORKDIR /app
 
 # Pin pnpm to the same version the devcontainer/CI use (.devcontainer/devcontainer.json's
-# features["ghcr.io/devcontainers/features/node:2.1.0"].pnpmVersion) — corepack
-# defaults to latest otherwise, which can enforce newer supply-chain policies
-# (e.g. minimum package release age) the lockfile wasn't resolved against.
-# Hardcoded rather than read from devcontainer.json because .dockerignore
-# excludes .devcontainer/ entirely; keep this in sync if that version bumps.
-RUN corepack enable && corepack prepare pnpm@12.28.0 --activate
+# features["ghcr.io/devcontainers/features/node:2"].pnpmVersion) — an unpinned
+# pnpm can enforce newer supply-chain policies (e.g. minimum package release
+# age) the lockfile wasn't resolved against. Installed via npm because Node 25+
+# no longer bundles corepack. Hardcoded rather than read from devcontainer.json
+# because .dockerignore excludes .devcontainer/ entirely; keep this in sync if
+# that version bumps.
+RUN npm install -g pnpm@12.28.0
 
 COPY --link package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --link apps/bookshelf/package.json ./apps/bookshelf/
@@ -28,7 +29,7 @@ FROM node:26-slim AS builder
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@12.28.0 --activate
+RUN npm install -g pnpm@12.28.0
 
 # Nx computes the whole workspace's project graph before building any single
 # project, which includes @nx-go/nx-go's dependency analysis for the Go

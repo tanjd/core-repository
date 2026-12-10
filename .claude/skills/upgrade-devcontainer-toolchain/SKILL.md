@@ -101,8 +101,11 @@ this list's app names**, since it has drifted before):
   on the node feature's full `features["..."]` string; the key must match
   exactly or the step silently produces `null` instead of erroring.
 - Every deployable Next.js app's `Dockerfile` (currently `bookshelf`,
-  `ledger-lens`) — `corepack prepare pnpm@<version>` is **hardcoded twice
-  per file** (deps + builder stages), because `.dockerignore` excludes
+  `ledger-lens`) — `npm install -g pnpm@<version>` is **hardcoded twice
+  per file** (deps + builder stages; npm rather than corepack because Node
+  25+ no longer bundles corepack — check this kind of thing whenever the
+  Node major moves, and build the images, since nothing in the pre-commit
+  gate does), because `.dockerignore` excludes
   `.devcontainer/` from the build context. A comment above each line says to
   keep it in sync; nothing enforces that automatically. The same files also
   hardcode the Node major (`FROM node:<version>-slim`, **three times**: deps,
