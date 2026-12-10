@@ -144,7 +144,7 @@ obvious place to apply it next time that page's content is written for real.
 - This app is plain JavaScript (`.jsx`, no TypeScript) — the only JS-only app in this monorepo.
   It's the first `@nx/vite` app here too; every other frontend app uses Next.js via `@nx/next`.
 - The Create React App → Vite migration mentioned in older notes for this app is complete; this
-  `vite.config.js` is the result.
+  `vite.config.mjs` is the result (`.mjs` so Node loads it as ESM — jeddy-tan has no `package.json` of its own to set `"type": "module"`, and Vite's future native config loader rejects ESM in a CommonJS-loaded file).
 - Deployed via Cloudflare Pages (outside this repo's GitHub Actions) — see "Cloudflare Pages
   reconfiguration" below for the monorepo build configuration Cloudflare Pages needs.
 

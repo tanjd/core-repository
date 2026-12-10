@@ -2,19 +2,19 @@ packages:
   - "apps/*"
   - "libs/*"
 
-# Nx is intentionally capped below 23.0.0 (see root CLAUDE.md's "Known gaps") because
-# @nx-go/nx-go has no version supporting Nx 23+ - `pnpm update -r --latest` (make upgrade-pnpm)
-# would otherwise blow straight past that cap since --latest ignores package.json's version
-# specifiers entirely. Nx upgrades must go through `make upgrade-nx` (nx migrate), which pins to
-# a specific version after checking @nx-go/nx-go's @nx/devkit peer range.
+# Nx must only move in lockstep with @nx-go/nx-go's @nx/devkit range (see root CLAUDE.md's "Known
+# gaps") - `pnpm update -r --latest` (make upgrade-pnpm) would otherwise jump Nx past what nx-go
+# supports, since --latest ignores package.json's version specifiers entirely, and would skip
+# Nx's own migrations. Nx upgrades must go through `nx migrate <version>` after checking
+# @nx-go/nx-go's @nx/devkit range.
 update:
   ignoreDeps:
     - "nx"
     - "@nx/*"
     - "@nx-go/*"
-    # typescript 7.x breaks Nx 22.7.8's project graph (readConfigFile no longer exists the
-    # way nx/@typescript-eslint expect) - cap at the last working 6.x release until Nx catches
-    # up.
+    # typescript 7.x broke Nx 22.7.8's project graph (readConfigFile no longer exists the
+    # way nx/@typescript-eslint expect) - capped at the last working 6.x release. Not yet
+    # re-checked against Nx 24.
     - "typescript"
 
 allowBuilds:
@@ -35,21 +35,25 @@ minimumReleaseAgeExclude:
 overrides:
   # 0.6.1 fixes GHSA-vwc7-r8mq-g2x9 (symlink-following extraction).
   adm-zip: 0.6.1
-  # Nx 22.7.x pins axios exactly at 1.18.1 (prototype-pollution/header-injection advisories,
-  # fixed in 1.20.0+). Drop once Nx's own pin catches up.
-  axios: 1.22.0
-  # GHSA-rgw5-rvv9-x895 (DoS via unbounded intermediate arrays), pulled in transitively via the
-  # pinned Nx 22.7.8 toolchain (minimatch). Only the v5 line is affected (v2 instance is fine).
+  # GHSA-rgw5-rvv9-x895 (DoS via unbounded intermediate arrays), pulled in transitively via
+  # minimatch. Only the v5 line is affected (v2 instance is fine).
   brace-expansion@5: 5.1.4
   esbuild: 0.25.0
   fast-uri: 3.1.9
   follow-redirects: 1.16.3
   file-type: 21.3.4
+  # jest 30.5.2 (latest) and test-exclude 8 still declare glob ^13 / ^10, and the glob advisories
+  # (ignore-pattern bypass, AbortSignal traversal) are only fixed in 14.x. 14 is the same API,
+  # dual CJS/ESM. Drop once jest moves to glob 14.
+  glob@10: 14.0.9
+  glob@13: 14.0.9
   hono: 4.13.24
   js-yaml@3: 3.15.2
   js-yaml@4: 4.3.2
   koa: 3.1.2
-  minimatch: 9.0.9
+  # Forces every minimatch consumer (eslint, jest, nx) onto one patched release - the 7.x-11.0.7
+  # lines carry DoS/escape() advisories. Nx 24 itself pins 11.0.8, so don't pin below 11.
+  minimatch: 11.0.12
   qs: 6.17.2
   # jsdom's own selector-engine dependency. 2.2.26+ has an open upstream
   # regression where matching `:modal` recurses into repeated
@@ -68,10 +72,6 @@ overrides:
   svgo@4: 4.1.0
   undici: 7.30.5
   uuid: 11.1.1
-  # sockjs (via @nx/webpack's webpack-dev-server, which nothing here actually serves with)
-  # caps this at ^0.7.4; every 0.7.x has critical DoS/message-corruption advisories, fixed in
-  # 0.8.3. Drop once sockjs widens its range.
-  websocket-driver: 0.8.3
   vite: 8.3.4
   vitest: 5.0.3
   ws: 8.23.2

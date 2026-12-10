@@ -1,11 +1,12 @@
 /// <reference types="vitest" />
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { nxReadySignal } from "@nx/vite/plugins/nx-ready-signal.plugin";
 
 export default defineConfig({
-  root: __dirname,
+  root: import.meta.dirname,
   cacheDir: "../../node_modules/.vite/apps/jeddy-tan",
-  plugins: [react()],
+  plugins: [react(), nxReadySignal()],
   server: {
     host: true,
   },

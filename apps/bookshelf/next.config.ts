@@ -1,12 +1,10 @@
 import { createRequire } from "module";
-import { composePlugins, withNx } from "@nx/next";
-import type { WithNxOptions } from "@nx/next/plugins/with-nx";
+import type { NextConfig } from "next";
 
 const require = createRequire(import.meta.url);
 const { version } = require("./package.json") as { version: string };
 
-const nextConfig: WithNxOptions = {
-  nx: {},
+const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
@@ -73,6 +71,4 @@ const nextConfig: WithNxOptions = {
   },
 };
 
-const plugins = [withNx];
-
-export default composePlugins(...plugins)(nextConfig);
+export default nextConfig;
