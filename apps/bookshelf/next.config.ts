@@ -54,8 +54,8 @@ const nextConfig: NextConfig = {
               // strict 'self'-only script-src blocks hydration on every route tested
               // (/, /login, /setup, /catalog, /register). Nonce-based CSP would remove
               // this relaxation but needs per-request middleware not present here.
-              // 'unsafe-eval' is added in dev only — next dev's webpack HMR/react-refresh
-              // runtime evals code to apply updates; the production standalone build
+              // 'unsafe-eval' is added in dev only — next dev's HMR/React Refresh runtime
+              // and React's dev-only tooling eval code; the production standalone build
               // doesn't need it.
               `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"}`,
               // All backend calls are same-origin via src/app/api/[...path]/route.ts.

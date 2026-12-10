@@ -5,18 +5,8 @@
   "sourceRoot": "apps/food-maps",
   "tags": [],
   "targets": {
-    "build": {
-      "options": {
-        "args": [
-          "--webpack"
-        ]
-      }
-    },
     "serve": {
       "options": {
-        "args": [
-          "--webpack"
-        ],
         "port": 3000
       }
     }

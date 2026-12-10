@@ -42,8 +42,8 @@ own version history (that wasn't preserved either) — current version is whatev
 `next.config.ts` is a plain `NextConfig` export. It was briefly wrapped in `@nx/next`'s
 `withNx`/`composePlugins` so the old `@nx/next:build` executor would emit `.next/standalone` under
 `dist/apps/bookshelf`; Nx 24 removed both the executor and the helpers' behavior, so `build`/`serve`
-are now inferred by `@nx/next/plugin` (`next build --webpack` / `next dev --webpack`, args set in
-`project.json` to keep webpack rather than Next 16's Turbopack default) and output stays at Next's
+are now inferred by `@nx/next/plugin` (plain `next build` / `next dev`, i.e. Next 16's default
+Turbopack bundler) and output stays at Next's
 default `apps/bookshelf/.next` — the Dockerfile's `COPY` steps read from there. Same shape as
 `apps/ledger-lens` and `apps/food-maps`. `images.remotePatterns` (Open Library / Google Books cover
 hosts) and `output: "standalone"` were preserved from the source repo's config.
