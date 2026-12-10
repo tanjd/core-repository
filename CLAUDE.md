@@ -183,7 +183,7 @@ scratch script, not to block work on one existing everywhere.
 - **Inferred tasks**: `@nx/next`, `@nx/vite`, `@nx/vitest`, `@nx/playwright`, `@nx/eslint`,
   `@nx/jest`, `@nx/js/typescript` (`typecheck`), and `@nx-go/nx-go` are registered Nx plugins
   (`nx.json` → `plugins`) that auto-register targets from config files already present in
-  a project (`next.config.*`, `vite.config.js`, `playwright.config.ts`,
+  a project (`next.config.*`, `vite.config.*`, `playwright.config.ts`,
   `eslint.config.mjs`, `jest.config.ts`, `tsconfig.json`) — no need to hand-write those
   targets for a new TS app/lib. Nx 24 removed the old `@nx/next`/`@nx/eslint`/`@nx/jest`
   executors, so `project.json` only carries overrides on top of inferred targets (e.g. the Next
