@@ -4,7 +4,7 @@
 # dependency lives in the root package.json, so there's no way to scope this
 # install to just this app).
 # -----------------------------------------------------------------------------
-FROM node:24-slim AS deps
+FROM node:26-slim AS deps
 
 WORKDIR /app
 
@@ -14,7 +14,7 @@ WORKDIR /app
 # (e.g. minimum package release age) the lockfile wasn't resolved against.
 # Hardcoded rather than read from devcontainer.json because .dockerignore
 # excludes .devcontainer/ entirely; keep this in sync if that version bumps.
-RUN corepack enable && corepack prepare pnpm@11.23.0 --activate
+RUN corepack enable && corepack prepare pnpm@12.28.0 --activate
 
 COPY --link package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --link apps/ledger-lens/package.json ./apps/ledger-lens/
@@ -24,11 +24,11 @@ RUN pnpm install --frozen-lockfile
 # Stage 2: builder — build via Nx (ledger-lens has no build script of its
 # own; the build target lives in project.json, not package.json)
 # -----------------------------------------------------------------------------
-FROM node:24-slim AS builder
+FROM node:26-slim AS builder
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@11.23.0 --activate
+RUN corepack enable && corepack prepare pnpm@12.28.0 --activate
 
 # Nx computes the whole workspace's project graph before building any single
 # project, which includes @nx-go/nx-go's dependency analysis for
@@ -37,7 +37,7 @@ RUN corepack enable && corepack prepare pnpm@11.23.0 --activate
 # this image only ships the frontend. Borrowed from the same golang image
 # food-maps-backend's own Dockerfile builds against, not apt-get'd, to avoid
 # a heavier/differently-pinned Go toolchain.
-COPY --from=golang:1.26-bookworm /usr/local/go /usr/local/go
+COPY --from=golang:1.27-bookworm /usr/local/go /usr/local/go
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 COPY --from=deps --link /app/node_modules ./node_modules
@@ -50,7 +50,7 @@ RUN pnpm exec nx build ledger-lens --configuration=production
 # -----------------------------------------------------------------------------
 # Stage 3: runtime — minimal image with standalone output
 # -----------------------------------------------------------------------------
-FROM node:24-slim
+FROM node:26-slim
 
 WORKDIR /app
 

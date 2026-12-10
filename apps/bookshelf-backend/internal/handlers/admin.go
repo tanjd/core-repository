@@ -554,34 +554,39 @@ func (h *AdminHandler) getMetadataStatus(ctx context.Context, _ *struct{}) (*met
 		wg.Add(1)
 		go func(idx int, p metadataProbe) {
 			defer wg.Done()
-			s := &statuses[idx]
-			start := time.Now()
-			req, err := p.newRequest(ctx)
-			if err != nil {
-				s.Error = "connection error"
-				zerolog.Ctx(ctx).Warn().Err(err).Str("provider", p.name).Msg("metadata probe request build failed")
-				return
-			}
-			resp, err := client.Do(req)
-			s.LatencyMs = time.Since(start).Milliseconds()
-			if err != nil {
-				// Do not include the URL in the error — it may contain an API key.
-				s.Error = "connection error"
-				zerolog.Ctx(ctx).Warn().Err(err).Str("provider", p.name).Msg("metadata probe failed")
-			} else {
-				_ = resp.Body.Close()
-				if resp.StatusCode < 400 {
-					s.Reachable = true
-				} else {
-					zerolog.Ctx(ctx).Warn().Str("provider", p.name).Int("status", resp.StatusCode).Msg("metadata probe failed")
-					s.Error = probeFailureMessage(p.name, resp.StatusCode)
-				}
-			}
+			runMetadataProbe(ctx, client, p, &statuses[idx])
 		}(i, p)
 	}
 	wg.Wait()
 
 	return &metadataStatusOutput{Body: statuses}, nil
+}
+
+// runMetadataProbe issues one provider's probe request and records reachability,
+// latency, and a user-facing error (if any) into s.
+func runMetadataProbe(ctx context.Context, client *http.Client, p metadataProbe, s *MetadataProviderStatus) {
+	start := time.Now()
+	req, err := p.newRequest(ctx)
+	if err != nil {
+		s.Error = "connection error"
+		zerolog.Ctx(ctx).Warn().Err(err).Str("provider", p.name).Msg("metadata probe request build failed")
+		return
+	}
+	resp, err := client.Do(req)
+	s.LatencyMs = time.Since(start).Milliseconds()
+	if err != nil {
+		// Do not include the URL in the error — it may contain an API key.
+		s.Error = "connection error"
+		zerolog.Ctx(ctx).Warn().Err(err).Str("provider", p.name).Msg("metadata probe failed")
+		return
+	}
+	_ = resp.Body.Close()
+	if resp.StatusCode < 400 {
+		s.Reachable = true
+		return
+	}
+	zerolog.Ctx(ctx).Warn().Str("provider", p.name).Int("status", resp.StatusCode).Msg("metadata probe failed")
+	s.Error = probeFailureMessage(p.name, resp.StatusCode)
 }
 
 // probeFailureMessage returns the user-facing error message for a non-2xx metadata

@@ -7,8 +7,8 @@ packages:
 # would otherwise blow straight past that cap since --latest ignores package.json's version
 # specifiers entirely. Nx upgrades must go through `make upgrade-nx` (nx migrate), which pins to
 # a specific version after checking @nx-go/nx-go's @nx/devkit peer range.
-updateConfig:
-  ignoreDependencies:
+update:
+  ignoreDeps:
     - "nx"
     - "@nx/*"
     - "@nx-go/*"

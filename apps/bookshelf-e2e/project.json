@@ -10,11 +10,20 @@
   "sourceRoot": "apps/bookshelf-e2e/src",
   "tags": [],
   "targets": {
+    "e2e": {
+      "dependsOn": [
+        "e2e-build"
+      ]
+    },
     "e2e-build": {
-      "executor": "nx:run-commands",
       "cache": true,
+      "executor": "nx:run-commands",
       "inputs": [
-        { "externalDependencies": ["next"] },
+        {
+          "externalDependencies": [
+            "next"
+          ]
+        },
         "{workspaceRoot}/apps/bookshelf/src/**/*",
         "{workspaceRoot}/apps/bookshelf/public/**/*",
         "{workspaceRoot}/apps/bookshelf/next.config.ts",
@@ -25,14 +34,13 @@
         "{workspaceRoot}/apps/bookshelf/package.json",
         "{workspaceRoot}/tsconfig.base.json"
       ],
-      "outputs": ["{workspaceRoot}/apps/bookshelf/.next"],
       "options": {
         "command": "pnpm exec tsx apps/bookshelf/scripts/generate-changelog.ts && pnpm exec next build apps/bookshelf --webpack",
         "cwd": "{workspaceRoot}"
-      }
-    },
-    "e2e": {
-      "dependsOn": ["e2e-build"]
+      },
+      "outputs": [
+        "{workspaceRoot}/apps/bookshelf/.next"
+      ]
     }
   }
 }
