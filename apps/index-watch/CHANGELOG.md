@@ -1,3 +1,13 @@
+## 1.3.2 (2026-12-10)
+
+### 🩹 Fixes
+
+- upgrade devcontainer toolchain and patch dependency vulnerabilities ([#271](https://github.com/tanjd/core-repository/pull/271))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 1.3.1 (2026-10-12)
 
 ### 🩹 Fixes
