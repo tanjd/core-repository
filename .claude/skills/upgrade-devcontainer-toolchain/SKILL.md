@@ -1,6 +1,6 @@
 ---
 name: upgrade-devcontainer-toolchain
-description: Bump devcontainer feature versions (docker-in-docker, node/pnpm, python, uv, go/golangci-lint, github-cli, pre-commit) and propagate the change through every file that hardcodes or derives from one of those versions. Load this when asked to upgrade the devcontainer, bump pnpm/Python/Go/Node versions, or update devcontainer features.
+description: Bump devcontainer feature versions (docker-in-docker, node/pnpm, python, uv, go) and propagate the change through every file that hardcodes or derives from one of those versions. Load this when asked to upgrade the devcontainer, bump pnpm/Python/Go/Node versions, or update devcontainer features.
 ---
 
 # Upgrading the devcontainer toolchain
@@ -20,16 +20,31 @@ Check each feature's latest version/tag before bumping (its GHCR feature
 page, or `devcontainer features info tags <feature-id>` if the CLI is
 available). Features currently pinned:
 
-- `ghcr.io/devcontainers-extra/features/pre-commit` — pre-commit version
 - `ghcr.io/devcontainers/features/docker-in-docker` — feature tag _and_ the
-  `version`/`dockerDashComposeVersion` options
-- `ghcr.io/devcontainers/features/python` — feature tag = Python version
-- `ghcr.io/va-h/devcontainers-features/uv` — uv version
+  `dockerDashComposeVersion` option (no `version` option is set — that
+  option exists on the feature but this repo leaves it at its default, so
+  there's nothing to bump there)
+- `ghcr.io/devcontainers/features/python` — `version` = Python version. Also
+  sets `"installTools": false` — keep it; see the devcontainer.json note in
+  root `CLAUDE.md` (pipx 1.19+ breaks the feature's tools step)
+- `ghcr.io/va-h/devcontainers-features/uv` — feature tag only (no version
+  option set)
 - `ghcr.io/devcontainers/features/node` — feature tag, plus `pnpmVersion`
   (the single source of truth for pnpm everywhere else in the repo — see
   step 3) and `nvmVersion`
-- `ghcr.io/devcontainers/features/go` — Go version and `golangciLintVersion`
-- `ghcr.io/devcontainers/features/github-cli` — gh CLI version
+- `ghcr.io/devcontainers/features/go` — Go version (there's no
+  `golangciLintVersion` option set here — golangci-lint's version isn't
+  pinned in `devcontainer.json` at all, it floats on the feature's own
+  `latest` default, so it drifts independently of this bump; see the
+  README note in step 3)
+
+pre-commit is no longer a devcontainer feature (pipx 1.19+ broke it) — it's
+installed unpinned via `uv tool install pre-commit` in `make install-pre-commit`,
+so there's nothing to bump for it here.
+
+There is no `github-cli` feature in `devcontainer.json` — a past version of
+this list included one that was never actually added. Don't go looking for
+a gh CLI version to bump unless the feature itself gets added first.
 
 A feature's major/minor tag (e.g. `node:1` → `node:2.1.0`) is part of the
 JSON _key_ itself, not just a `version` field inside it — that key string is
@@ -60,38 +75,88 @@ grep -rn "<old node feature key>" --include="*.yml" .github/
 grep -rn "pnpm@<old pnpm version>" apps/*/Dockerfile
 grep -rn "python:<old py>-slim" apps/*/Dockerfile tools/generators/telegram-bot/files/
 grep -rln 'requires-python = ">=<old py>"' apps libs tools
-grep -rn "py<old py, no dot>" ruff.toml
-grep -rn "Python <old py>\|golangci-lint <old version>" README.md CLAUDE.md
+grep -rn "py<old py, no dot>" ruff.toml apps/*/pyproject.toml
+grep -rn "golang:<old go>-bookworm" apps/*/Dockerfile   # Go apps + Next.js apps' COPY --from
+grep -rln "^go <old go>" apps/*/go.mod
+grep -rn "node:<old node>-slim" apps/*/Dockerfile
+grep -rn "node-version: <old node>" .github/workflows/
+grep -rn 'pythonVersion = "<old py>"' apps/*/pyproject.toml   # basedpyright
+grep -rn "Python <old py>\|Go <old go>\|Node.js <old node>\|golangci-lint <old version>" README.md CLAUDE.md apps/*/README.md
+```
+
+Then a broad catch-all sweep for anything the targeted greps missed (comments,
+per-app READMEs, tool configs) — every past bump has found at least one:
+
+```bash
+grep -rn "<old py>\|<old go>\b\|py<old py, no dot>" --exclude-dir={node_modules,.git,.venv,.nx,.cache,.pnpm-store} \
+  --exclude={uv.lock,pnpm-lock.yaml,go.sum,*.svg} .
 ```
 
 Known touch points from past bumps (re-confirm before trusting this list —
-apps get added/removed over time):
+apps get added/removed over time; **run the greps above rather than trusting
+this list's app names**, since it has drifted before):
 
 - `.github/workflows/{ci,publish,release}.yml` — all three read
   `pnpmVersion` out of `devcontainer.json` via the same `jq` one-liner keyed
   on the node feature's full `features["..."]` string; the key must match
   exactly or the step silently produces `null` instead of erroring.
 - Every deployable Next.js app's `Dockerfile` (currently `bookshelf`,
-  `ledger-lens`) — `corepack prepare pnpm@<version>` is **hardcoded twice
-  per file** (deps + builder stages), because `.dockerignore` excludes
+  `ledger-lens`) — `npm install -g pnpm@<version>` is **hardcoded twice
+  per file** (deps + builder stages; npm rather than corepack because Node
+  25+ no longer bundles corepack — check this kind of thing whenever the
+  Node major moves, and build the images, since nothing in the pre-commit
+  gate does), because `.dockerignore` excludes
   `.devcontainer/` from the build context. A comment above each line says to
-  keep it in sync; nothing enforces that automatically.
-- Every Python app's `Dockerfile` (`index-watch`, `otobr-buddy`,
-  `table-talks`, plus the generator's `Dockerfile.template`) —
-  `FROM python:<version>-slim` appears **twice per file** (builder + runtime
-  stage).
-- Every Python app's `pyproject.toml` (same four, plus
+  keep it in sync; nothing enforces that automatically. The same files also
+  hardcode the Node major (`FROM node:<version>-slim`, **three times**: deps,
+  builder, runner) and copy a Go toolchain in via
+  `COPY --from=golang:<version>-bookworm` (builder stage) — both need the
+  bump too.
+- `.github/workflows/{ci,publish,release}.yml` — `actions/setup-node`'s
+  `node-version: <major>` is hardcoded (not read from `devcontainer.json`
+  like pnpm is).
+- Every Python app's `Dockerfile` (currently five: `bookshelf-bot`,
+  `index-watch`, `ledger-lens-backend`, `otobr-buddy`, `table-talks`, plus
+  the generator's `Dockerfile.template`) — `FROM python:<version>-slim`
+  appears **twice per file** (builder + runtime stage).
+- Every Python app's `pyproject.toml` (same five, plus
   `libs/telegram-bot-shared/pyproject.toml`) — `requires-python`.
-- Root `ruff.toml` — `target-version = "py<NN>"`.
+- Root `ruff.toml` — `target-version = "py<NN>"`. At least one app
+  (`ledger-lens-backend/pyproject.toml`) also sets its own
+  `target-version`, overriding the root for that app — check each Python
+  app's `pyproject.toml` for a `[tool.ruff]` section, not just the root
+  file. `ledger-lens-backend/pyproject.toml` also pins basedpyright's
+  `[tool.basedpyright] pythonVersion`.
+- `.pre-commit-config.yaml` — a comment on the `debug-statements` hook's
+  `ledger-lens-backend` exclude quotes the Python floor. Cosmetic.
+- Every Go app's `Dockerfile` (currently `bookshelf-backend`,
+  `food-maps-backend`) — `FROM golang:<version>-bookworm`.
+- Every Go app's `go.mod` — the `go <version>` directive (and `toolchain`
+  line if present).
 - Root `README.md` and `CLAUDE.md` — prose mentions of the Python/Go/
   golangci-lint versions. Cosmetic, but worth catching in the same commit
-  rather than leaving docs to drift.
+  rather than leaving docs to drift. Note golangci-lint's version isn't
+  actually pinned anywhere in `devcontainer.json` (see step 1) — it floats
+  on the Go feature's own default, so README prose quoting a specific
+  golangci-lint version drifts on its own schedule, independent of this
+  skill's bump. Treat a stale golangci-lint number in the README as a
+  separate fix (either pin it explicitly via the feature's version option,
+  or drop the specific version from the prose), not something this skill's
+  propagation step can keep accurate by itself.
 - `package.json` / `pnpm-workspace.yaml` — only relevant if the pnpm
   _major_ moved and it changed where non-registry pnpm config lives (pnpm 11
   moved `pnpm.onlyBuiltDependencies`/`pnpm.overrides` out of `package.json`
   entirely into `pnpm-workspace.yaml`'s `allowBuilds`/`overrides` keys —
   `git log -p -- package.json pnpm-workspace.yaml` around that bump shows
-  the shape of that migration if it recurs for a future pnpm major).
+  the shape of that migration if it recurs for a future pnpm major). pnpm
+  12 made no such move, but added a new failure mode worth checking after
+  the bump: it hard-errors on a `pnpm-workspace.yaml` key it doesn't
+  recognize (`ERR_PNPM_UNRECOGNIZED_WORKSPACE_SETTINGS`) where 11 silently
+  ignored it — run `pnpm install` once after a pnpm major bump and treat
+  that error as a sign a setting was renamed/removed upstream. Also read its
+  deprecation warnings: pnpm 12 deprecated `updateConfig.ignoreDependencies`
+  (renamed to `update.ignoreDeps`, already migrated) and pnpm 13 will stop
+  reading the old names, so migrate any such warning in the same bump.
 
 ## 4. Regenerate lockfiles for a Python version bump
 
@@ -99,7 +164,7 @@ Each affected app's `uv.lock` pins wheels per Python version — regenerate
 after bumping `requires-python`:
 
 ```bash
-for app in index-watch otobr-buddy table-talks; do
+for app in bookshelf-bot index-watch ledger-lens-backend otobr-buddy table-talks; do
   (cd apps/$app && uv lock)
 done
 (cd libs/telegram-bot-shared && uv lock)

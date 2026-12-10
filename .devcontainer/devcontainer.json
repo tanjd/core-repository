@@ -10,18 +10,19 @@
     "GOCACHE": "/workspace/.cache/go-build"
   },
   "remoteEnv": {
-    "CI": "${localEnv:CI}"
+    "CI": "${localEnv:CI}",
+    "PATH": "${containerEnv:PATH}:/home/vscode/.local/bin"
   },
   "features": {
     "ghcr.io/stuartleeks/dev-container-features/shell-history:0": {},
-    "ghcr.io/devcontainers-extra/features/pre-commit:2": {},
     "ghcr.io/devcontainers/features/docker-in-docker:4": {
       "installDockerBuildx": true,
       "installDockerComposeSwitch": true,
       "dockerDashComposeVersion": "v2"
     },
     "ghcr.io/devcontainers/features/python:1": {
-      "version": "3.14"
+      "version": "3.15",
+      "installTools": false
     },
     "ghcr.io/va-h/devcontainers-features/uv:1": {
       "shellautocompletion": true
@@ -29,18 +30,19 @@
     "ghcr.io/devcontainers/features/node:2": {
       "nodeGypDependencies": true,
       "installYarnUsingApt": true,
-      "version": "24",
-      "pnpmVersion": "11.24.0",
-      "nvmVersion": "0.40.6"
+      "version": "26",
+      "pnpmVersion": "12.28.0",
+      "nvmVersion": "0.41.0"
     },
     "ghcr.io/devcontainers/features/go:1": {
-      "version": "1.26"
+      "version": "1.27"
     }
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "customizations": {
     "vscode": {
       "extensions": [
+        "anthropic.claude-code",
         "charliermarsh.ruff",
         "oxc.oxc-vscode",
         "mgesbert.python-path",

@@ -7,7 +7,7 @@ and serves the API the frontend consumes.
 
 ## Tech Stack
 
-Python 3.14 · FastAPI · SQLModel · SQLite · Watchdog · uv · Ruff ·
+Python 3.15 · FastAPI · SQLModel · SQLite · Watchdog · uv · Ruff ·
 basedpyright · pytest
 
 ## Setup

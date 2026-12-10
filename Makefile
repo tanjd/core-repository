@@ -1,6 +1,6 @@
 MAKEFLAGS += --no-print-directory
 
-.PHONY: help setup setup-ci install-deps install-dev-tools install-goimports install-rtk install-govulncheck verify affected new-bot docker-build golangci-verify nx-reset upgrade-nx upgrade-go upgrade-python upgrade-pnpm upgrade-deps check-required-targets prune-devcontainer-cache kill-dev-servers
+.PHONY: help setup setup-ci install-deps install-dev-tools install-goimports install-claude install-rtk install-govulncheck install-pre-commit verify affected new-bot docker-build golangci-verify nx-reset upgrade-nx upgrade-go upgrade-python upgrade-pnpm upgrade-deps check-required-targets prune-devcontainer-cache kill-dev-servers
 
 .DEFAULT_GOAL := help
 
@@ -9,18 +9,24 @@ help: ## Show this help message
 
 ##@ Development
 
-setup: install-deps install-dev-tools install-govulncheck ## Full local dev setup (deps + Playwright + goimports + rtk + govulncheck)
+setup: install-deps install-pre-commit install-dev-tools install-govulncheck ## Full local dev setup (deps + Playwright + pre-commit + goimports + Claude Code + rtk + govulncheck)
 
-setup-ci: install-deps install-govulncheck ## CI setup: deps + Playwright + govulncheck, skipping the dev-only Husky/Claude/Cursor tooling that has no business running in CI
+setup-ci: install-deps install-pre-commit install-govulncheck ## CI setup: deps + Playwright + pre-commit + govulncheck, skipping the dev-only Husky/Claude/Cursor tooling that has no business running in CI
 
 install-deps: ## Install workspace deps and Playwright's chromium (needed by CI and local dev alike)
 	pnpm install --frozen-lockfile
 	pnpm exec playwright install --with-deps chromium
 
-install-dev-tools: install-goimports install-rtk ## Install local-only dev tools (goimports for Husky, rtk for Claude/Cursor)
+install-pre-commit: ## Install the pre-commit framework via uv (used by Husky locally and `pre-commit run --all-files` in CI)
+	uv tool install pre-commit
+
+install-dev-tools: install-goimports install-claude install-rtk ## Install local-only dev tools (goimports for Husky, Claude Code CLI, rtk for Claude/Cursor)
 
 install-goimports: ## Install goimports (used by Husky lint-staged on staged .go files)
 	go install golang.org/x/tools/cmd/goimports@latest
+
+install-claude: ## Install the Claude Code CLI (native installer, into ~/.local/bin; dev-only, skipped in CI)
+	curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 https://claude.ai/install.sh | bash
 
 install-rtk: ## Install rtk + init Claude/Cursor token-saving hooks
 	curl -fsSL --retry 5 --retry-all-errors --retry-delay 5 \

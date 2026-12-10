@@ -4,17 +4,18 @@
 # dependency lives in the root package.json, so there's no way to scope this
 # install to just this app).
 # -----------------------------------------------------------------------------
-FROM node:24-slim AS deps
+FROM node:26-slim AS deps
 
 WORKDIR /app
 
 # Pin pnpm to the same version the devcontainer/CI use (.devcontainer/devcontainer.json's
-# features["ghcr.io/devcontainers/features/node:2.1.0"].pnpmVersion) — corepack
-# defaults to latest otherwise, which can enforce newer supply-chain policies
-# (e.g. minimum package release age) the lockfile wasn't resolved against.
-# Hardcoded rather than read from devcontainer.json because .dockerignore
-# excludes .devcontainer/ entirely; keep this in sync if that version bumps.
-RUN corepack enable && corepack prepare pnpm@11.23.0 --activate
+# features["ghcr.io/devcontainers/features/node:2"].pnpmVersion) — an unpinned
+# pnpm can enforce newer supply-chain policies (e.g. minimum package release
+# age) the lockfile wasn't resolved against. Installed via npm because Node 25+
+# no longer bundles corepack. Hardcoded rather than read from devcontainer.json
+# because .dockerignore excludes .devcontainer/ entirely; keep this in sync if
+# that version bumps.
+RUN npm install -g pnpm@12.28.0
 
 COPY --link package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --link apps/bookshelf/package.json ./apps/bookshelf/
@@ -24,11 +25,11 @@ RUN pnpm install --frozen-lockfile
 # Stage 2: builder — build via Nx (bookshelf has no build script of its
 # own; the build target lives in project.json, not package.json)
 # -----------------------------------------------------------------------------
-FROM node:24-slim AS builder
+FROM node:26-slim AS builder
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@11.23.0 --activate
+RUN npm install -g pnpm@12.28.0
 
 # Nx computes the whole workspace's project graph before building any single
 # project, which includes @nx-go/nx-go's dependency analysis for the Go
@@ -37,7 +38,7 @@ RUN corepack enable && corepack prepare pnpm@11.23.0 --activate
 # here even though this image only ships the frontend. Borrowed from the
 # same golang image the Go apps' own Dockerfiles build against, not
 # apt-get'd, to avoid a heavier/differently-pinned Go toolchain.
-COPY --from=golang:1.26-bookworm /usr/local/go /usr/local/go
+COPY --from=golang:1.27-bookworm /usr/local/go /usr/local/go
 ENV PATH="/usr/local/go/bin:${PATH}"
 
 COPY --from=deps --link /app/node_modules ./node_modules
@@ -50,7 +51,7 @@ RUN pnpm exec nx build bookshelf --configuration=production
 # -----------------------------------------------------------------------------
 # Stage 3: runtime — minimal image with standalone output
 # -----------------------------------------------------------------------------
-FROM node:24-slim
+FROM node:26-slim
 
 WORKDIR /app
 

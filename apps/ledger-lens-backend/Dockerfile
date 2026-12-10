@@ -1,7 +1,7 @@
 # -----------------------------------------------------------------------------
 # Stage 1: builder — install deps with uv; venv stays in /app/.venv
 # -----------------------------------------------------------------------------
-FROM python:3.14-slim AS builder
+FROM python:3.15-slim AS builder
 
 WORKDIR /app
 
@@ -17,7 +17,7 @@ RUN uv sync --frozen --no-dev
 # -----------------------------------------------------------------------------
 # Stage 2: runtime — copy only venv + app; no uv, no build tools
 # -----------------------------------------------------------------------------
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 WORKDIR /app
 

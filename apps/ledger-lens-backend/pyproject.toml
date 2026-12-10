@@ -2,7 +2,7 @@
 name = "ledger-lens-backend"
 version = "1.5.0"
 description = "Ledger Lens — IBKR portfolio analysis backend"
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 dependencies = [
     "fastapi>=0.115",
     "uvicorn[standard]>=0.32",
@@ -32,7 +32,7 @@ packages = ["app"]
 [tool.ruff]
 extend = "../../ruff.toml"
 src = ["app", "tests"]
-target-version = "py314"
+target-version = "py315"
 
 [tool.ruff.lint]
 extend-select = ["B"]
@@ -42,7 +42,7 @@ extend-ignore = ["B008"] # FastAPI Depends() in default args is intentional
 "tests/*" = ["S101"]
 
 [tool.basedpyright]
-pythonVersion = "3.14"
+pythonVersion = "3.15"
 typeCheckingMode = "standard"
 venvPath = "."
 venv = ".venv"

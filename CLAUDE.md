@@ -65,6 +65,16 @@ even though the devcontainer spec itself allows JSONC. `ci.yml`, `release.yml`, 
 `publish.yml` all read `pnpmVersion` out of it with a plain `jq -r` step, which chokes on
 comments (`jq: parse error: Invalid numeric literal...`) and breaks every workflow that
 parses the file — put any explanatory notes about its contents here in CLAUDE.md instead.
+The `python` feature sets `"installTools": false`: its bundled tools step (pipx + pylint/
+flake8/black/etc.) failed the Dec 2026 rebuild because pipx 1.19+ refuses to write into the
+feature's group-writable `/usr/local/py-utils` `PIPX_HOME` ("Cannot write the shared pip
+path... Another account can change..."). Nothing here uses those tools — Python tooling is
+uv + ruff — so leave it off rather than pinning pipx. The `devcontainers-extra/features/pre-commit`
+feature was dropped for the same reason (it installs via pipx into that same directory, with no
+option to avoid it); pre-commit now comes from `uv tool install pre-commit` (`make
+install-pre-commit`, part of both `make setup` and `make setup-ci`, since CI runs
+`pre-commit run --all-files`). `remoteEnv.PATH` appends `/home/vscode/.local/bin` (uv's tool bin
+dir) so it resolves in non-login shells too, including the `devcontainers/ci` `runCmd`.
 `containerEnv` also sets `PLAYWRIGHT_BROWSERS_PATH`/`GOMODCACHE`/`GOCACHE` under
 `/workspace` so those caches survive a container rebuild instead of re-downloading
 Playwright's browser binaries or recompiling Go packages from scratch (mirrors pnpm's own
@@ -94,7 +104,9 @@ Husky (`core.hooksPath=.husky/_`) is just the trigger Git calls on
   with `"remoteEnv": { "CI": "${localEnv:CI}" }` in `devcontainer.json`. The Aug
   2026 CI outage was a GitHub release-assets 5xx on the `rtk` tarball, which had
   no business running in CI in the first place; force the full path in CI for
-  debugging with `FORCE_DEV_TOOLS=1`). Staged files
+  debugging with `FORCE_DEV_TOOLS=1`). The Claude Code CLI (`make install-claude`, native
+  installer into `~/.local/bin`) is dev-only in the same way and skipped in CI; `~/.claude` isn't
+  persisted across rebuilds, so log in again after each one. Staged files
   only.
 - The Python `pre-commit` framework, for the generic `pre-commit-hooks`
   checks (trailing whitespace, EOF newline, YAML/JSON sanity, merge-conflict
