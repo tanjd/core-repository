@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { login, registerTestUser } from "./auth-helpers";
+import { expectSignedOut, login, registerTestUser } from "./auth-helpers";
 import { E2E_TEST_USER_PASSWORD } from "./test-users";
 
 // Covers the Instagram/Facebook-style nav redesign (see
@@ -90,7 +90,5 @@ test("primary nav: desktop links, mobile tab bar/Share popover, and Profile menu
   await page.getByRole("button", { name: "Logout" }).click();
 
   await expect(page).toHaveURL("/login");
-  expect(
-    await page.evaluate(() => localStorage.getItem("bookshelf_token")),
-  ).toBeNull();
+  await expectSignedOut(page);
 });

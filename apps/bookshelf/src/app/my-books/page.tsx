@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { Fragment, useCallback, useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -413,8 +414,7 @@ export default function MyBooksPage() {
   useEffect(() => {
     if (checkedRef.current) return;
     checkedRef.current = true;
-    const token = localStorage.getItem("bookshelf_token");
-    const stored = token ? localStorage.getItem("bookshelf_user") : null;
+    const stored = hasSession() ? localStorage.getItem("bookshelf_user") : null;
     let validUser = false;
     if (stored) {
       try {
@@ -424,7 +424,7 @@ export default function MyBooksPage() {
         validUser = false;
       }
     }
-    if (!token || !validUser) {
+    if (!validUser) {
       router.push("/login");
       return;
     }

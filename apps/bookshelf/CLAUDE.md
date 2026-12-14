@@ -48,6 +48,26 @@ default `apps/bookshelf/.next` — the Dockerfile's `COPY` steps read from there
 `apps/ledger-lens` and `apps/food-maps`. `images.remotePatterns` (Open Library / Google Books cover
 hosts) and `output: "standalone"` were preserved from the source repo's config.
 
+## Auth session and CSP
+
+- **The JWT never reaches page JS.** `src/app/api/[...path]/route.ts` watches successful JSON
+  responses for a `{ token, user }` body (login, setup, registration — _not_ the Telegram
+  `link-token` response, which has no `user`), moves `token` into an HttpOnly, SameSite=Lax
+  `bookshelf_session` cookie (`Secure` follows `X-Forwarded-Proto`, so plain-HTTP LAN self-hosts
+  still work), and strips it from the body. On every request it turns the cookie back into
+  `Authorization: Bearer`. An explicit `Authorization` header from a non-browser client still wins,
+  and the CSRF `Origin` check only applies to cookie-authenticated, non-GET requests. Helpers:
+  `src/lib/session-cookie.ts` (server) and `src/lib/session.ts` (client).
+- Client code decides "logged in?" via `hasSession()` (presence of the non-secret
+  `bookshelf_user` profile in localStorage), never by reading a token. An expired cookie shows up
+  as a 401 from the API. Logout goes through `clearSession()` → `POST /api/auth/logout`, since
+  JS can't delete an HttpOnly cookie. Don't reintroduce `localStorage.setItem("bookshelf_token")`.
+- **CSP is per-request and nonce-based** (`src/proxy.ts` + `src/lib/csp.ts`), so `script-src` has
+  no `'unsafe-inline'`. Next only stamps the nonce on its inline scripts for dynamically rendered
+  routes — `src/app/layout.tsx` awaits `connection()` to force that; remove it and hydration
+  breaks under the CSP. `style-src` deliberately keeps `'unsafe-inline'` (Tailwind/Radix inline
+  styles). `login.spec.ts` asserts the header.
+
 ## Frontend design
 
 See the source repo's original `CLAUDE.md` (not carried over verbatim — summarized here) for the

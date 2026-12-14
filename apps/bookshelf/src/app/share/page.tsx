@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -46,8 +47,7 @@ export default function SharePage() {
 
   // Auth guard
   useEffect(() => {
-    const token = localStorage.getItem("bookshelf_token");
-    if (!token) router.push("/login");
+    if (!hasSession()) router.push("/login");
   }, [router]);
 
   // --- Step 1: Search ---

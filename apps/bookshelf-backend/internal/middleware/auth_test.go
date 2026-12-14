@@ -189,3 +189,20 @@ func TestRequireAdmin(t *testing.T) {
 		})
 	}
 }
+
+func TestSetAuth_RejectsNonHS256HMAC(t *testing.T) {
+	for _, method := range []*jwt.SigningMethodHMAC{jwt.SigningMethodHS384, jwt.SigningMethodHS512} {
+		t.Run(method.Alg(), func(t *testing.T) {
+			signed, err := jwt.NewWithClaims(method, JWTClaims{UserID: 1, Role: "user"}).SignedString([]byte(testSecret))
+			require.NoError(t, err)
+
+			var gotUserID uint
+			next := http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { gotUserID = GetUserID(r.Context()) })
+			req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
+			req.Header.Set("Authorization", "Bearer "+signed)
+			SetAuth(testSecret)(next).ServeHTTP(httptest.NewRecorder(), req)
+
+			assert.Equal(t, uint(0), gotUserID)
+		})
+	}
+}

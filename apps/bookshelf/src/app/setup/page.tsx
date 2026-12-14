@@ -1,5 +1,6 @@
 "use client";
 
+import { saveSession } from "@/lib/session";
 import { useState, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen } from "lucide-react";
@@ -53,9 +54,8 @@ export default function SetupPage() {
     }
     setLoading(true);
     try {
-      const { token, user } = await api.setup({ name, email, password });
-      localStorage.setItem("bookshelf_token", token);
-      localStorage.setItem("bookshelf_user", JSON.stringify(user));
+      const { user } = await api.setup({ name, email, password });
+      saveSession(user);
       router.push("/admin/users");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Setup failed");

@@ -1,5 +1,6 @@
 "use client";
 
+import { saveSession } from "@/lib/session";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -29,9 +30,8 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      const { token, user } = await api.login({ email, password });
-      localStorage.setItem("bookshelf_token", token);
-      localStorage.setItem("bookshelf_user", JSON.stringify(user));
+      const { user } = await api.login({ email, password });
+      saveSession(user);
       toast.success("Welcome back!");
       router.push("/catalog");
     } catch (err) {

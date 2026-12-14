@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { startRegistration } from "./auth-helpers";
+import { expectSignedIn, startRegistration } from "./auth-helpers";
 import { E2E_TEST_USER_PASSWORD } from "./test-users";
 
 // The reported bug, reproduced literally: start signup in one place, open
@@ -27,9 +27,7 @@ test("the emailed link finishes signup and signs you in, with no form to refill"
   await expect(
     page.getByRole("button", { name: "Verify and create account" }),
   ).toHaveCount(0);
-  expect(
-    await page.evaluate(() => localStorage.getItem("bookshelf_token")),
-  ).toBeTruthy();
+  await expectSignedIn(page);
 });
 
 test("an already-used link reports the failure instead of showing a blank form", async ({

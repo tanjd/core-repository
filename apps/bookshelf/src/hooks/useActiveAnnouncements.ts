@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { Announcement } from "@/lib/types";
@@ -30,8 +31,7 @@ export function useActiveAnnouncements() {
   const [dismissedId, setDismissedId] = useState<number | null>(null);
 
   const fetchAnnouncements = useCallback(async () => {
-    const token = localStorage.getItem("bookshelf_token");
-    if (!token) return;
+    if (!hasSession()) return;
     try {
       const items = await api.getActiveAnnouncements();
       setAnnouncement(items[0] ?? null);

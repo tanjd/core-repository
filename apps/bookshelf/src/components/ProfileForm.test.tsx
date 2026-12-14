@@ -86,7 +86,7 @@ describe("ProfileForm — Telegram", () => {
     jest.clearAllMocks();
     fakeTab.location.href = "";
     (openNewTab as jest.Mock).mockReturnValue(fakeTab);
-    localStorage.setItem("bookshelf_token", "test-token");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.myVerificationStatus as jest.Mock).mockResolvedValue(
       verificationStatus,
     );

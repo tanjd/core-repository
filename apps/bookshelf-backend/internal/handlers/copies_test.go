@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"testing"
@@ -124,10 +125,10 @@ func TestDeleteCopy_OrphanedKeylessBookCleanup(t *testing.T) {
 		coversDir := t.TempDir()
 		h, copies, books, _ := newCopyHandler(coversDir)
 
-		coverPath := filepath.Join(coversDir, "abc123.jpg")
+		coverPath := filepath.Join(coversDir, "0123456789abcdef.jpg")
 		require.NoError(t, os.WriteFile(coverPath, []byte("fake image"), 0o600))
 
-		book := models.Book{Title: "Has A Cover", Author: "A", CoverURL: "/api/covers/abc123.jpg"}
+		book := models.Book{Title: "Has A Cover", Author: "A", CoverURL: "/api/covers/0123456789abcdef.jpg"}
 		require.NoError(t, books.Create(&book))
 		bookCopy := models.Copy{BookID: book.ID, OwnerID: 1, Status: "available"}
 		require.NoError(t, copies.Create(&bookCopy))
@@ -138,4 +139,35 @@ func TestDeleteCopy_OrphanedKeylessBookCleanup(t *testing.T) {
 		_, statErr := os.Stat(coverPath)
 		assert.True(t, os.IsNotExist(statErr), "cached cover file should have been removed")
 	})
+}
+
+func TestDeleteCachedCover_OnlyRemovesWellFormedFilesInsideCoversDir(t *testing.T) {
+	root := t.TempDir()
+	coversDir := filepath.Join(root, "covers")
+	require.NoError(t, os.MkdirAll(coversDir, 0o750))
+	outside := filepath.Join(root, "bookshelf.db")
+	require.NoError(t, os.WriteFile(outside, []byte("db"), 0o600))
+	nested := filepath.Join(coversDir, "sub")
+	require.NoError(t, os.MkdirAll(nested, 0o750))
+	nestedFile := filepath.Join(nested, "0123456789abcdef.jpg")
+	require.NoError(t, os.WriteFile(nestedFile, []byte("x"), 0o600))
+
+	h, _, _, _ := newCopyHandler(coversDir)
+	for _, bad := range []string{
+		"/api/covers/../bookshelf.db",
+		"/api/covers/..%2fbookshelf.db",
+		"/api/covers/" + outside,
+		"/api/covers/sub/0123456789abcdef.jpg",
+		"/api/covers/",
+		"/api/covers/0123456789abcdef.exe",
+	} {
+		h.deleteCachedCover(context.Background(), bad)
+	}
+	assert.FileExists(t, outside)
+	assert.FileExists(t, nestedFile)
+
+	good := filepath.Join(coversDir, "0123456789abcdef.png")
+	require.NoError(t, os.WriteFile(good, []byte("img"), 0o600))
+	h.deleteCachedCover(context.Background(), "/api/covers/0123456789abcdef.png")
+	assert.NoFileExists(t, good)
 }

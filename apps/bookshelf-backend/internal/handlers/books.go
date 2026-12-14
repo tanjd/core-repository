@@ -347,6 +347,10 @@ func (h *BookHandler) createBook(ctx context.Context, input *createBookInput) (*
 		return nil, huma.Error401Unauthorized("authentication required")
 	}
 
+	if err := services.ValidateCoverURL(input.Body.CoverURL); err != nil {
+		return nil, huma.Error422UnprocessableEntity("cover_url must be an http(s) URL or a /api/covers/ path returned by this server")
+	}
+
 	if existing, err := findExistingBook(h.books, input.Body.OLKey, input.Body.GoogleBooksID, input.Body.ISBN); err == nil {
 		h.backfillCover(ctx, existing, input.Body.CoverURL)
 		return &createBookOutput{Body: *existing}, nil

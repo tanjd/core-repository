@@ -10,6 +10,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/danielgtaylor/huma/v2/humatest"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"golang.org/x/time/rate"
 )
 
@@ -26,18 +27,25 @@ func TestRateLimiter_Allow(t *testing.T) {
 func TestClientIP(t *testing.T) {
 	tests := []struct {
 		name         string
+		trusted      []string
 		remoteAddr   string
 		forwardedFor string
 		want         string
 	}{
 		{name: "no forwarded header falls back to remote addr", remoteAddr: "203.0.113.5:54321", want: "203.0.113.5"},
-		{name: "single forwarded IP wins over remote addr", remoteAddr: "10.0.0.1:1234", forwardedFor: "198.51.100.7", want: "198.51.100.7"},
-		{name: "first IP in a comma-separated chain is used", remoteAddr: "10.0.0.1:1234", forwardedFor: "198.51.100.7, 10.0.0.1", want: "198.51.100.7"},
+		{name: "spoofed header ignored when no proxies trusted", remoteAddr: "10.0.0.1:1234", forwardedFor: "198.51.100.7", want: "10.0.0.1"},
+		{name: "spoofed header ignored from untrusted peer", trusted: []string{"10.0.0.0/8"}, remoteAddr: "203.0.113.5:1", forwardedFor: "198.51.100.7", want: "203.0.113.5"},
+		{name: "trusted peer: forwarded IP used", trusted: []string{"10.0.0.0/8"}, remoteAddr: "10.0.0.1:1234", forwardedFor: "198.51.100.7", want: "198.51.100.7"},
+		{name: "right-most untrusted hop wins over spoofed left entry", trusted: []string{"10.0.0.0/8"}, remoteAddr: "10.0.0.1:1234", forwardedFor: "1.2.3.4, 198.51.100.7, 10.0.0.2", want: "198.51.100.7"},
+		{name: "bare IP entry supported", trusted: []string{"10.0.0.1"}, remoteAddr: "10.0.0.1:1234", forwardedFor: "198.51.100.7", want: "198.51.100.7"},
+		{name: "malformed chain falls back to peer", trusted: []string{"10.0.0.0/8"}, remoteAddr: "10.0.0.1:1234", forwardedFor: "garbage", want: "10.0.0.1"},
 		{name: "malformed remote addr with no port is returned as-is", remoteAddr: "not-a-host-port", want: "not-a-host-port"},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			require.NoError(t, SetTrustedProxies(tt.trusted))
+			t.Cleanup(func() { _ = SetTrustedProxies(nil) })
 			req := httptest.NewRequestWithContext(context.Background(), http.MethodPost, "/auth/register", nil)
 			req.RemoteAddr = tt.remoteAddr
 			if tt.forwardedFor != "" {
@@ -48,6 +56,11 @@ func TestClientIP(t *testing.T) {
 			assert.Equal(t, tt.want, ClientIP(ctx))
 		})
 	}
+}
+
+func TestSetTrustedProxies_RejectsInvalid(t *testing.T) {
+	require.Error(t, SetTrustedProxies([]string{"not-an-ip"}))
+	require.Error(t, SetTrustedProxies([]string{"10.0.0.0/99"}))
 }
 
 func TestUserOrIP(t *testing.T) {

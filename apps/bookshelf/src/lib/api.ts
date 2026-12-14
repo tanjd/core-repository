@@ -233,21 +233,15 @@ function hasSequentialRun(password: string, runLength: number): boolean {
 
 const BASE = "/api";
 
-function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  return localStorage.getItem("bookshelf_token");
-}
-
 /**
  * Fetches url with the auth header and saves the response via the browser as
  * filename — for binary/attachment responses, which can't go through
  * request<T>(), which always calls res.json().
  */
 async function downloadAuthed(url: string, filename: string): Promise<void> {
-  const token = getToken();
-  const res = await fetch(url, {
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
+  // The session cookie (HttpOnly) rides along on same-origin requests; the
+  // /api proxy turns it into the Authorization header.
+  const res = await fetch(url);
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
     throw new Error(err.detail ?? "Download failed");
@@ -314,10 +308,8 @@ export interface ImportResult {
 export type ImportDecision = "accept_match" | "create_new";
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const token = getToken();
   const headers: HeadersInit = {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options?.headers ?? {}),
   };
   const res = await fetch(`${BASE}${path}`, { ...options, headers });

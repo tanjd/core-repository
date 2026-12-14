@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"mime"
 	"os"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -117,7 +118,7 @@ func (h *BackupHandler) downloadBackup(ctx context.Context, input *backupFilenam
 			defer f.Close() //nolint:errcheck
 
 			sctx.SetHeader("Content-Type", "application/gzip")
-			sctx.SetHeader("Content-Disposition", `attachment; filename="`+input.Filename+`"`)
+			sctx.SetHeader("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": input.Filename}))
 			_, _ = io.Copy(sctx.BodyWriter(), f)
 		},
 	}, nil

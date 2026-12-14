@@ -259,8 +259,10 @@ export interface AuthorSummary {
   covers: string[];
 }
 
+// The backend's `token` is moved into an HttpOnly cookie by the /api proxy
+// (src/app/api/[...path]/route.ts) and stripped from the body, so page code
+// only ever receives the user.
 export interface AuthResponse {
-  token: string;
   user: User;
 }
 
@@ -272,8 +274,8 @@ export interface AuthResponse {
  * let it in first, so there's no token to store.
  */
 export type RegistrationResult =
-  | { status: "complete"; token: string; user: User }
-  | { status: "pending_approval"; token?: never; user: User };
+  | { status: "complete"; user: User }
+  | { status: "pending_approval"; user: User };
 
 // Normalised metadata search result (from backend proxy)
 export interface BookMetadataResult {

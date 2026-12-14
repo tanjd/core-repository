@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { Fragment, useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -145,8 +146,7 @@ export default function CopyRequestsPage() {
   const [undoing, setUndoing] = useState(false);
 
   useEffect(() => {
-    const token = localStorage.getItem("bookshelf_token");
-    if (!token) router.push("/login");
+    if (!hasSession()) router.push("/login");
   }, [router]);
 
   const fetchedCopyIdRef = useRef<number | null>(null);

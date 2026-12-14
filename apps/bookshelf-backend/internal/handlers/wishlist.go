@@ -229,6 +229,10 @@ func (h *WishlistHandler) create(ctx context.Context, input *createWishlistReque
 		return nil, huma.Error400BadRequest("at least one of ol_key, google_books_id, or isbn is required")
 	}
 
+	if err := services.ValidateCoverURL(input.Body.CoverURL); err != nil {
+		return nil, huma.Error422UnprocessableEntity("cover_url must be an http(s) URL or a /api/covers/ path returned by this server")
+	}
+
 	req := &models.WishlistRequest{
 		RequesterID:   userID,
 		Title:         input.Body.Title,

@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
@@ -9,8 +10,7 @@ export function useOwnedBookIds() {
   const [ownedBookIds, setOwnedBookIds] = useState<Set<number>>(new Set());
 
   useEffect(() => {
-    const token = localStorage.getItem("bookshelf_token");
-    if (!token) return;
+    if (!hasSession()) return;
     api
       .getMyOwnedBookIds()
       .then(({ book_ids }) => {

@@ -314,3 +314,30 @@ func TestToBookResponse_PopulatesBorrowAndWaitlistCounts(t *testing.T) {
 	assert.EqualValues(t, 1, resp.BorrowCount)
 	assert.EqualValues(t, 2, resp.WaitlistCount)
 }
+
+func TestCreateBook_RejectsMaliciousLocalCoverURL(t *testing.T) {
+	for _, cover := range []string{
+		"/api/covers/../bookshelf.db",
+		"/api/covers/../../etc/passwd",
+		"/etc/passwd",
+		"/api/covers/abc.jpg",
+	} {
+		t.Run(cover, func(t *testing.T) {
+			h, books := newBookHandler()
+			in := createBookBody("T", "OL1", "", "")
+			in.Body.CoverURL = cover
+			_, err := h.createBook(fakeAuthedCtx(t, 1, "user"), in)
+			assertStatus(t, err, 422)
+			assert.Equal(t, 0, books.Count())
+		})
+	}
+}
+
+func TestCreateBook_AcceptsWellFormedLocalCoverURL(t *testing.T) {
+	h, _ := newBookHandler()
+	in := createBookBody("T", "OL1", "", "")
+	in.Body.CoverURL = "/api/covers/0123456789abcdef.jpg"
+	out, err := h.createBook(fakeAuthedCtx(t, 1, "user"), in)
+	require.NoError(t, err)
+	assert.Equal(t, "/api/covers/0123456789abcdef.jpg", out.Body.CoverURL)
+}

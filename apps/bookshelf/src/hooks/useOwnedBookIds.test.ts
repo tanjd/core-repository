@@ -21,7 +21,7 @@ describe("useOwnedBookIds", () => {
   });
 
   it("returns the set of book IDs the user owns copies of", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.getMyOwnedBookIds as jest.Mock).mockResolvedValue({
       book_ids: [1, 2],
     });
@@ -33,7 +33,7 @@ describe("useOwnedBookIds", () => {
   });
 
   it("silently ignores a failed request", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.getMyOwnedBookIds as jest.Mock).mockRejectedValue(
       new Error("network"),
     );

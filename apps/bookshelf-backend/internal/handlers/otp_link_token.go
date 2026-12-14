@@ -79,7 +79,7 @@ func (h *AuthHandler) verifyOTPLinkToken(tokenStr, expectedPurpose string) (iden
 	var claims otpLinkClaims
 	token, parseErr := jwt.ParseWithClaims(tokenStr, &claims, func(*jwt.Token) (any, error) {
 		return []byte(h.jwtSecret), nil
-	})
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 	if parseErr != nil || !token.Valid {
 		return "", "", errors.New("invalid or expired link")
 	}

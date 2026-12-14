@@ -9,7 +9,7 @@ import {
   E2E_ADMIN_PASSWORD,
   E2E_TEST_USER_PASSWORD,
 } from "./test-users";
-import { login, registerTestUser } from "./auth-helpers";
+import { expectSignedIn, login, registerTestUser } from "./auth-helpers";
 
 // Covers apps/bookshelf/docs/invite-code-spec.md: a verified member's
 // permanent invite link, the registration-page banner it produces, and the
@@ -139,11 +139,7 @@ test.describe("invite-code registration", () => {
       await completeEmailVerification(inviteePage);
 
       await expect(inviteePage).toHaveURL("/catalog");
-      expect(
-        await inviteePage.evaluate(() =>
-          localStorage.getItem("bookshelf_token"),
-        ),
-      ).toBeTruthy();
+      await expectSignedIn(inviteePage);
     } finally {
       await inviteeContext.close();
     }

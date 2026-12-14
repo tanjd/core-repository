@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -65,8 +66,7 @@ export function NotificationPanel({
   async function handleOpenChange(next: boolean) {
     setOpen(next);
     if (next && items === null) {
-      const token = localStorage.getItem("bookshelf_token");
-      if (!token) {
+      if (!hasSession()) {
         setItems([]);
         return;
       }

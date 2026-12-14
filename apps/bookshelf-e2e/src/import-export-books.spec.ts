@@ -34,29 +34,22 @@ test("exporting then re-importing a book matches it to the existing catalog entr
   await registerTestUser(request, email, E2E_TEST_USER_PASSWORD);
   await login(page, email, E2E_TEST_USER_PASSWORD);
 
-  const token = await page.evaluate(() =>
-    localStorage.getItem("bookshelf_token"),
-  );
-
   const title = `E2E Import Round Trip ${Date.now()}`;
   const isbn = `978${Date.now().toString().slice(-10)}`;
 
   const bookResponse = await page.request.post("/api/books", {
-    headers: { Authorization: `Bearer ${token}` },
     data: { title, author: "E2E Author", isbn },
   });
   expect(bookResponse.ok()).toBeTruthy();
   const book = await bookResponse.json();
 
   const copyResponse = await page.request.post("/api/copies", {
-    headers: { Authorization: `Bearer ${token}` },
     data: { book_id: book.id, condition: "good" },
   });
   expect(copyResponse.ok()).toBeTruthy();
 
   const exportResponse = await page.request.get(
     "/api/copies/mine/export?format=json",
-    { headers: { Authorization: `Bearer ${token}` } },
   );
   expect(exportResponse.ok()).toBeTruthy();
   const exportContent = await exportResponse.text();
@@ -86,13 +79,11 @@ test("exporting then re-importing a book matches it to the existing catalog entr
     await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
     await page.getByRole("button", { name: "Done" }).click();
 
-    const copiesResponse = await page.request.get("/api/copies/mine", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const copiesResponse = await page.request.get("/api/copies/mine", {});
     const copies: { id: number; book_id: number }[] =
       await copiesResponse.json();
     const matchingCopies = copies.filter((c) => c.book_id === book.id);
-    expect(matchingCopies.length).toBe(2);
+    expect(matchingCopies).toHaveLength(2);
   });
 
   // Two more books, each with their own copy, dedicated to the fuzzy-match
@@ -102,26 +93,22 @@ test("exporting then re-importing a book matches it to the existing catalog entr
   // wins" behavior would make that outcome order-dependent).
   const fuzzyDefaultTitle = `E2E Fuzzy Default ${Date.now()}`;
   const fuzzyDefaultBookResponse = await page.request.post("/api/books", {
-    headers: { Authorization: `Bearer ${token}` },
     data: { title: fuzzyDefaultTitle, author: "E2E Fuzzy Author" },
   });
   expect(fuzzyDefaultBookResponse.ok()).toBeTruthy();
   const fuzzyDefaultBook = await fuzzyDefaultBookResponse.json();
   const fuzzyDefaultCopyResponse = await page.request.post("/api/copies", {
-    headers: { Authorization: `Bearer ${token}` },
     data: { book_id: fuzzyDefaultBook.id, condition: "good" },
   });
   expect(fuzzyDefaultCopyResponse.ok()).toBeTruthy();
 
   const fuzzyAcceptTitle = `E2E Fuzzy Accept ${Date.now()}`;
   const fuzzyAcceptBookResponse = await page.request.post("/api/books", {
-    headers: { Authorization: `Bearer ${token}` },
     data: { title: fuzzyAcceptTitle, author: "E2E Fuzzy Author" },
   });
   expect(fuzzyAcceptBookResponse.ok()).toBeTruthy();
   const fuzzyAcceptBook = await fuzzyAcceptBookResponse.json();
   const fuzzyAcceptCopyResponse = await page.request.post("/api/copies", {
-    headers: { Authorization: `Bearer ${token}` },
     data: { book_id: fuzzyAcceptBook.id, condition: "good" },
   });
   expect(fuzzyAcceptCopyResponse.ok()).toBeTruthy();
@@ -154,18 +141,16 @@ test("exporting then re-importing a book matches it to the existing catalog entr
     await expect(page.getByRole("button", { name: "Done" })).toBeVisible();
     await page.getByRole("button", { name: "Done" }).click();
 
-    const copiesResponse = await page.request.get("/api/copies/mine", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const copiesResponse = await page.request.get("/api/copies/mine", {});
     const copies: { id: number; book_id: number }[] =
       await copiesResponse.json();
     const matchingCopies = copies.filter(
       (c) => c.book_id === fuzzyDefaultBook.id,
     );
     expect(
-      matchingCopies.length,
+      matchingCopies,
       "an unresolved possible_match must never silently merge into the existing book",
-    ).toBe(1);
+    ).toHaveLength(1);
   });
 
   await test.step("choosing 'Use existing' on a possible match attaches to the existing book instead", async () => {
@@ -194,21 +179,17 @@ test("exporting then re-importing a book matches it to the existing catalog entr
     await expect(page.getByText("Matched", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Done" }).click();
 
-    const copiesResponse = await page.request.get("/api/copies/mine", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const copiesResponse = await page.request.get("/api/copies/mine", {});
     const copies: { id: number; book_id: number }[] =
       await copiesResponse.json();
     const matchingCopies = copies.filter(
       (c) => c.book_id === fuzzyAcceptBook.id,
     );
-    expect(matchingCopies.length).toBe(2);
+    expect(matchingCopies).toHaveLength(2);
   });
 
   await test.step("a corrupted import file fails safely without touching the catalog", async () => {
-    const before = await page.request.get("/api/copies/mine", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const before = await page.request.get("/api/copies/mine", {});
     const beforeCount = (await before.json()).length;
 
     await page.goto("/my-books");
@@ -225,9 +206,7 @@ test("exporting then re-importing a book matches it to the existing catalog entr
 
     await expect(page.getByText(/invalid json/i)).toBeVisible();
 
-    const after = await page.request.get("/api/copies/mine", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const after = await page.request.get("/api/copies/mine", {});
     const afterCount = (await after.json()).length;
     expect(afterCount).toBe(beforeCount);
   });

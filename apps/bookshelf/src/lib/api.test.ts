@@ -117,8 +117,8 @@ describe("api request wrapper", () => {
     expect(init.headers.Authorization).toBeUndefined();
   });
 
-  it("attaches a Bearer Authorization header when a token is stored", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+  it("never sets an Authorization header — the session rides in an HttpOnly cookie", async () => {
+    localStorage.setItem("bookshelf_user", "{}");
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       text: async () => JSON.stringify({ id: 1 }),
@@ -127,7 +127,7 @@ describe("api request wrapper", () => {
     await api.me();
 
     const [, init] = (global.fetch as jest.Mock).mock.calls[0];
-    expect(init.headers.Authorization).toBe("Bearer abc123");
+    expect(init.headers.Authorization).toBeUndefined();
   });
 
   it("returns undefined for an empty response body", async () => {

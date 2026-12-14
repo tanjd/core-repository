@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Database, Loader2, Server } from "lucide-react";
 
@@ -35,9 +36,7 @@ export function ChangelogOpsCard({
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [isLoggedIn] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      Boolean(localStorage.getItem("bookshelf_token")),
+    () => typeof window !== "undefined" && hasSession(),
   );
 
   useEffect(() => {

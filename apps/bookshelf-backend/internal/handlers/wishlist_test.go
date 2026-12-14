@@ -45,6 +45,13 @@ func TestCreateWishlistRequest(t *testing.T) {
 		assertStatus(t, err, 400)
 	})
 
+	t.Run("rejects a traversal-style local cover_url", func(t *testing.T) {
+		input := validCreateInput()
+		input.Body.CoverURL = "/api/covers/../bookshelf.db"
+		_, err := h.create(fakeAuthedCtx(t, 1, "user"), input)
+		assertStatus(t, err, 422)
+	})
+
 	t.Run("creates an open request owned by the caller", func(t *testing.T) {
 		out, err := h.create(fakeAuthedCtx(t, 5, "user"), validCreateInput())
 		require.NoError(t, err)
