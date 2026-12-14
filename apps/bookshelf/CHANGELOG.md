@@ -1,3 +1,17 @@
+## 0.45.2 (2026-12-14)
+
+### 🩹 Fixes
+
+- **bookshelf:** harden cover handling, rate limiting, JWT parsing and session storage ([#274](https://github.com/tanjd/core-repository/pull/274))
+
+### 🔥 Performance
+
+- **bookshelf,ledger-lens,food-maps:** build with Turbopack ([#273](https://github.com/tanjd/core-repository/pull/273))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 0.45.1 (2026-12-10)
 
 ### 🩹 Fixes

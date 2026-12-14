@@ -1,3 +1,13 @@
+## 0.34.2 (2026-12-14)
+
+### 🩹 Fixes
+
+- **bookshelf:** harden cover handling, rate limiting, JWT parsing and session storage ([#274](https://github.com/tanjd/core-repository/pull/274))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 0.34.1 (2026-12-10)
 
 ### 🩹 Fixes
