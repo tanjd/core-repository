@@ -283,8 +283,6 @@ scratch script, not to block work on one existing everywhere.
   `@nx/dependency-checks` having no oxlint equivalent (the former is already a
   no-op per the "Module boundary tags" gap above, so dropping it is low-risk;
   the latter, used in `libs/food-maps-data`, would just be dropped too).
-- `apps/jeddy-tan`'s pending Cloudflare Pages reconfiguration — see
-  `apps/jeddy-tan/CLAUDE.md`.
 
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->

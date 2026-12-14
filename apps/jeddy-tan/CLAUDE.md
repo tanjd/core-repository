@@ -146,25 +146,19 @@ obvious place to apply it next time that page's content is written for real.
 - The Create React App → Vite migration mentioned in older notes for this app is complete; this
   `vite.config.mjs` is the result (`.mjs` so Node loads it as ESM — jeddy-tan has no `package.json` of its own to set `"type": "module"`, and Vite's future native config loader rejects ESM in a CommonJS-loaded file).
 - Deployed via Cloudflare Pages (outside this repo's GitHub Actions) — see "Cloudflare Pages
-  reconfiguration" below for the monorepo build configuration Cloudflare Pages needs.
+  configuration" below for the monorepo build settings.
 
-## Cloudflare Pages reconfiguration (one-time, pending)
+## Cloudflare Pages configuration
 
-The `jeddy-tan` Cloudflare Pages project still points at the old standalone `tanjd/jeddy-tan`
-repo — needs a one-time manual dashboard reconfiguration after this migration is merged to
-`main` (do this **last**, only once `apps/jeddy-tan` actually exists on `main` — flipping the
-source repo any earlier breaks the next auto-build and takes the live site down). In the
-`jeddy-tan` Pages project's Settings → Builds & deployments (this is classic Pages, not the newer
-Workers Builds product):
+The `jeddy-tan` Cloudflare Pages project has been re-pointed at `tanjd/core-repository` (production
+branch `main`) — the one-time reconfiguration is done. Settings it relies on (classic Pages, not
+Workers Builds), kept here in case the project ever needs recreating:
 
-- Re-point the connected Git repo to `tanjd/core-repository`, production branch `main`.
 - Framework preset: `None` (a preset like "Vite" prefills a bare `dist` path assuming a
   non-monorepo layout — wrong here).
-- Root directory: leave blank/repo root, **not** `apps/jeddy-tan` — dependencies are hoisted to
-  the workspace root, same reasoning as `ledger-lens`'s Dockerfile (see
-  `apps/ledger-lens/CLAUDE.md`).
+- Root directory: blank/repo root, **not** `apps/jeddy-tan` — dependencies are hoisted to the
+  workspace root, same reasoning as `ledger-lens`'s Dockerfile (see `apps/ledger-lens/CLAUDE.md`).
 - Build command: `pnpm install --frozen-lockfile && pnpm exec nx build jeddy-tan`
 - Build output directory: `dist/apps/jeddy-tan`
-- Build watch paths (separate section, same page): include `apps/jeddy-tan/**`, `package.json`,
-  `pnpm-lock.yaml`, `nx.json`, so unrelated app changes don't trigger a redeploy.
-- Verify with a manual retry-deployment before trusting it to auto-build.
+- Build watch paths: `apps/jeddy-tan/**`, `package.json`, `pnpm-lock.yaml`, `nx.json`, so unrelated
+  app changes don't trigger a redeploy.
