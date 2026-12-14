@@ -35,7 +35,7 @@ function page(items: Notification[]): PaginatedResult<Notification> {
 describe("NotificationsPage unread count", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    localStorage.setItem("bookshelf_token", "test-token");
+    localStorage.setItem("bookshelf_user", "{}");
   });
 
   afterEach(() => {
@@ -80,7 +80,7 @@ describe("NotificationsPage unread count", () => {
 describe("NotificationsPage keeps the nav bell in sync", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    localStorage.setItem("bookshelf_token", "test-token");
+    localStorage.setItem("bookshelf_user", "{}");
   });
 
   afterEach(() => {

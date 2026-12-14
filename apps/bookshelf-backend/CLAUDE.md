@@ -116,6 +116,22 @@ the same source repo's `frontend/`).
   this server — see `apps/bookshelf-e2e/CLAUDE.md`'s note on `src/tools/generate-landing-screenshots.ts`
   for the actual mechanism and the exact commands to boot it.
 
+## Security hardening notes
+
+- **Cover paths**: a `cover_url` starting with `/` is accepted only if it matches
+  `^/api/covers/[0-9a-f]{16}\.(jpg|png|webp)$` (`services.ValidateCoverURL`; enforced in
+  `createBook`, wishlist `create`, and `DownloadCover`). `deleteCachedCover` additionally uses
+  `services.LocalCoverFilename` and a `filepath.Rel` containment check. The scheduler's
+  `downloadCover` re-checks `IsCoverURLAllowed` (a stored external URL isn't guaranteed to be
+  allow-listed — `createBook` keeps it when the first download fails), and all cover fetches use
+  `coverRedirectPolicy` so redirects can't leave the allowlist.
+- **Client IP**: `middleware.ClientIP` only honours `X-Forwarded-For` when the direct peer is in
+  `TRUSTED_PROXIES` (CIDRs/IPs; default empty = never), taking the right-most untrusted hop.
+  Deployments must list the frontend container's network (and any CDN ranges) or every client
+  shares one rate-limit bucket.
+- **JWTs** are parsed with `jwt.WithValidMethods(["HS256"])` everywhere (`SetAuth`, unsubscribe,
+  OTP link tokens) — keep it in sync with the `SigningMethodHS256` issuers.
+
 ## Wishlist board
 
 `WishlistRequest` (`internal/models/models.go`, migration `000003_create_wishlist_requests`) lets

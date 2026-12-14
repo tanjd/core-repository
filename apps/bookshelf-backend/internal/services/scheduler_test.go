@@ -60,6 +60,7 @@ func TestRefreshCovers_ConcurrentDownloadsSaveAllBooks(t *testing.T) {
 	repo := &stubBookRepo{books: books}
 
 	sched := NewScheduler(repo, repotest.NewAdminRepository(), t.TempDir(), "24h")
+	sched.coverAllowed = func(string) bool { return true } // httptest server is not on the real allowlist
 	sched.refreshCovers(context.Background())
 
 	repo.mu.Lock()
@@ -220,4 +221,16 @@ func TestIsDue_RespectsPersistedLastRun(t *testing.T) {
 
 func timePtr(t time.Time) *time.Time {
 	return &t
+}
+
+func TestRefreshBookCover_RejectsDisallowedHost(t *testing.T) {
+	sched := NewScheduler(&stubBookRepo{}, repotest.NewAdminRepository(), t.TempDir(), "24h")
+	book := &models.Book{ID: 1, CoverURL: "http://169.254.169.254/latest/meta-data"}
+
+	if sched.refreshBookCover(book) {
+		t.Fatal("expected refresh to be refused")
+	}
+	if book.CoverURL != "http://169.254.169.254/latest/meta-data" {
+		t.Fatalf("cover URL changed: %s", book.CoverURL)
+	}
 }

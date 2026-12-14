@@ -15,16 +15,12 @@ test("a book with no cover renders a generated cover fallback across the catalog
   page,
 }) => {
   // storageState loads admin auth but starts at about:blank; navigate first
-  // so localStorage is accessible from the app's origin.
+  // so the app origin's session cookie is in play.
   await page.goto("/catalog");
-  const token = await page.evaluate(() =>
-    localStorage.getItem("bookshelf_token"),
-  );
   const title = `E2E Cover Fallback ${Date.now()}`;
   const author = "E2E Author";
 
   const createResponse = await page.request.post("/api/books", {
-    headers: { Authorization: `Bearer ${token}` },
     data: { title, author },
   });
   expect(createResponse.ok()).toBeTruthy();
@@ -35,7 +31,6 @@ test("a book with no cover renders a generated cover fallback across the catalog
   // filter in bookshelf-backend) — same createBook + createCopy pairing the
   // "Share a Book" page does (src/app/share/page.tsx).
   const createCopyResponse = await page.request.post("/api/copies", {
-    headers: { Authorization: `Bearer ${token}` },
     data: { book_id: book.id },
   });
   expect(createCopyResponse.ok()).toBeTruthy();
@@ -80,8 +75,6 @@ test("a book with no cover renders a generated cover fallback across the catalog
     // reproduced by running this spec with `--repeat-each=15`. Deleting the
     // copy also cascades to delete this now-orphaned, keyless book
     // (CopyHandler.maybeDeleteOrphanedBook), so nothing else needs cleanup.
-    await page.request.delete(`/api/copies/${copy.id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    await page.request.delete(`/api/copies/${copy.id}`, {});
   }
 });

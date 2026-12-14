@@ -46,7 +46,7 @@ describe("Accept dialog return-date clamping", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (api.getMyCopies as jest.Mock).mockResolvedValue([]);
-    localStorage.setItem("bookshelf_token", "test-token");
+    localStorage.setItem("bookshelf_user", "{}");
   });
 
   afterEach(() => {

@@ -39,12 +39,9 @@ func SetAuth(secret string) func(http.Handler) http.Handler {
 			if header != "" && strings.HasPrefix(header, "Bearer ") {
 				tokenStr := strings.TrimPrefix(header, "Bearer ")
 				claims := &JWTClaims{}
-				token, err := jwt.ParseWithClaims(tokenStr, claims, func(t *jwt.Token) (interface{}, error) {
-					if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-						return nil, jwt.ErrSignatureInvalid
-					}
+				token, err := jwt.ParseWithClaims(tokenStr, claims, func(*jwt.Token) (interface{}, error) {
 					return []byte(secret), nil
-				})
+				}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 				if err == nil && token.Valid {
 					ctx := context.WithValue(r.Context(), userIDKey, claims.UserID)
 					ctx = context.WithValue(ctx, roleKey, claims.Role)

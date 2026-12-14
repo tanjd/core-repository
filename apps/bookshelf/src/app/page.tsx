@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/api";
@@ -15,7 +16,7 @@ export default function Home() {
     async function resolveLandingState() {
       // Logged-in members can view the pitch too, just with different CTAs —
       // the setup check below only matters for logged-out first-run visitors.
-      if (localStorage.getItem("bookshelf_token")) {
+      if (hasSession()) {
         setState("authenticated");
         return;
       }

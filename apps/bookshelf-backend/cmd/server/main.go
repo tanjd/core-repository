@@ -42,6 +42,10 @@ func main() {
 		log.Fatal().Err(err).Msg("failed to load configuration")
 	}
 
+	if err := appmiddleware.SetTrustedProxies(cfg.TrustedProxies); err != nil {
+		log.Fatal().Err(err).Msg("invalid TRUSTED_PROXIES")
+	}
+
 	// Configure logger: pretty console output in dev, structured JSON in production.
 	zerolog.TimeFieldFormat = zerolog.TimeFormatUnix
 	if cfg.Env != "prd" {

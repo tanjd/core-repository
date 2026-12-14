@@ -1,5 +1,6 @@
 "use client";
 
+import { saveSession } from "@/lib/session";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -85,8 +86,7 @@ export default function RegisterPage() {
       router.push("/login");
       return;
     }
-    localStorage.setItem("bookshelf_token", result.token);
-    localStorage.setItem("bookshelf_user", JSON.stringify(result.user));
+    saveSession(result.user);
     toast.success("Account created! Welcome to Bookshelf.");
     router.push("/catalog");
   }

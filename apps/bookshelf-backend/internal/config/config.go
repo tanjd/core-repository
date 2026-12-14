@@ -92,6 +92,12 @@ type Config struct {
 	// Local dev: http://localhost:8080/health. Empty means "not configured"
 	// — the admin UI shows that rather than a false "offline".
 	TelegramBotHealthURL string `env:"TELEGRAM_BOT_HEALTH_URL"`
+	// TrustedProxies lists the CIDRs/IPs of reverse proxies whose
+	// X-Forwarded-For header may be believed (middleware.ClientIP). Must
+	// cover the direct peer that reaches this backend (the frontend
+	// container) and any further trusted hops in the chain (e.g. Cloudflare
+	// ranges). Empty (default) means X-Forwarded-For is never trusted.
+	TrustedProxies []string `env:"TRUSTED_PROXIES" envSeparator:","`
 }
 
 // Load reads configuration from environment variables, applying envDefault

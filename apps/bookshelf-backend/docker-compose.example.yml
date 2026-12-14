@@ -22,6 +22,7 @@ services:
       ENCRYPTION_SECRET: ${ENCRYPTION_SECRET:?set a long random string in .env — see .env.compose.example}
       CORS_ORIGINS: ${FRONTEND_ORIGIN:-http://localhost:3000}
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3000}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USERNAME: ${SMTP_USERNAME:-}

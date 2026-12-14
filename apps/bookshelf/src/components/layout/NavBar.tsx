@@ -1,5 +1,6 @@
 "use client";
 
+import { clearSession, hasSession } from "@/lib/session";
 import { useEffect, useState, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
@@ -118,8 +119,7 @@ export function NavBar() {
   // gated behind a ref comparison (rather than an unconditional setState) so
   // it only re-renders when the derived auth state actually changed.
   useEffect(() => {
-    const token = localStorage.getItem("bookshelf_token");
-    const nextIsAuth = !!token;
+    const nextIsAuth = hasSession();
     let nextIsAdmin = false;
     try {
       const stored = localStorage.getItem("bookshelf_user");
@@ -137,8 +137,7 @@ export function NavBar() {
   }, [pathname]);
 
   function handleLogout() {
-    localStorage.removeItem("bookshelf_token");
-    localStorage.removeItem("bookshelf_user");
+    void clearSession();
     setIsAuth(false);
     setIsAdmin(false);
     router.push("/login");

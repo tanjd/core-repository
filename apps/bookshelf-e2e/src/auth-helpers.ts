@@ -14,6 +14,28 @@ export async function login(page: Page, email: string, password: string) {
   await expect(page).toHaveURL("/catalog");
 }
 
+// The JWT lives in an HttpOnly cookie (set by the /api proxy), never in
+// localStorage — assert both halves of that contract.
+export async function expectSignedIn(page: Page) {
+  const cookies = await page.context().cookies();
+  const session = cookies.find((c) => c.name === "bookshelf_session");
+  expect(session?.httpOnly).toBe(true);
+  expect(
+    await page.evaluate(() => localStorage.getItem("bookshelf_token")),
+  ).toBeNull();
+  expect(await page.evaluate(() => document.cookie)).not.toContain(
+    "bookshelf_session",
+  );
+}
+
+export async function expectSignedOut(page: Page) {
+  const cookies = await page.context().cookies();
+  expect(cookies.find((c) => c.name === "bookshelf_session")).toBeUndefined();
+  expect(
+    await page.evaluate(() => localStorage.getItem("bookshelf_user")),
+  ).toBeNull();
+}
+
 // Registers a fresh user directly against the backend (bypassing the
 // registration UI wizard — same direct-POST pattern as auth.setup.ts), so a
 // spec that needs its own account doesn't collide with the shared e2e admin

@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 
@@ -15,8 +16,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (checkedRef.current) return;
     checkedRef.current = true;
-    const token = localStorage.getItem("bookshelf_token");
-    const stored = token ? localStorage.getItem("bookshelf_user") : null;
+    const stored = hasSession() ? localStorage.getItem("bookshelf_user") : null;
     let validUser = false;
     if (stored) {
       try {
@@ -26,7 +26,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         validUser = false;
       }
     }
-    if (!token || !validUser) {
+    if (!validUser) {
       router.push("/login");
       return;
     }

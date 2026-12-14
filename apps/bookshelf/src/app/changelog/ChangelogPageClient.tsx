@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useRef, useState } from "react";
 
 import type { ChangelogEntry } from "@/lib/changelog";
@@ -33,14 +34,10 @@ export function ChangelogPageClient({
   const heroRef = useRef<HTMLDivElement>(null);
   const [stickyVisible, setStickyVisible] = useState(false);
   const [isLoggedIn] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      Boolean(localStorage.getItem("bookshelf_token")),
+    () => typeof window !== "undefined" && hasSession(),
   );
   const [showAdminDetails, setShowAdminDetails] = useState(
-    () =>
-      typeof window !== "undefined" &&
-      Boolean(localStorage.getItem("bookshelf_token")),
+    () => typeof window !== "undefined" && hasSession(),
   );
 
   useEffect(() => {

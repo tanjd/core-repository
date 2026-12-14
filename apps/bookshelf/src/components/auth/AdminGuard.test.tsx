@@ -24,7 +24,6 @@ describe("AdminGuard", () => {
   });
 
   it("redirects to /catalog when the stored user is not an admin", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
     localStorage.setItem("bookshelf_user", JSON.stringify({ role: "user" }));
 
     render(
@@ -37,7 +36,6 @@ describe("AdminGuard", () => {
   });
 
   it("redirects to /catalog when the stored user is malformed JSON", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
     localStorage.setItem("bookshelf_user", "{not-json");
 
     render(
@@ -50,7 +48,6 @@ describe("AdminGuard", () => {
   });
 
   it("renders children once an admin token and user are present", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
     localStorage.setItem("bookshelf_user", JSON.stringify({ role: "admin" }));
 
     render(

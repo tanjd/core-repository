@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { connection } from "next/server";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { NavBar } from "@/components/layout/NavBar";
@@ -14,11 +15,14 @@ export const metadata: Metadata = {
   description: "Church community book lending",
 };
 
-export default function RootLayout({
+// Async + connection(): opts every route into dynamic rendering so Next can
+// stamp the per-request CSP nonce (src/proxy.ts) onto its inline scripts.
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await connection();
   return (
     <html lang="en" suppressHydrationWarning>
       <body

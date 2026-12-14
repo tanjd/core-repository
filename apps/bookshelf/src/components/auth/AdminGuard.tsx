@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 
@@ -11,9 +12,9 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (checkedRef.current) return;
     checkedRef.current = true;
-    const token = localStorage.getItem("bookshelf_token");
+    const loggedIn = hasSession();
     let isAdmin = false;
-    if (token) {
+    if (loggedIn) {
       try {
         const stored = localStorage.getItem("bookshelf_user");
         const user = stored ? JSON.parse(stored) : null;
@@ -22,8 +23,8 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         isAdmin = false;
       }
     }
-    if (!token || !isAdmin) {
-      router.push(token ? "/catalog" : "/login");
+    if (!loggedIn || !isAdmin) {
+      router.push(loggedIn ? "/catalog" : "/login");
       return;
     }
     setChecked(true);

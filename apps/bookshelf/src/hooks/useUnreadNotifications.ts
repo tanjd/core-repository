@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { api } from "@/lib/api";
 
@@ -9,8 +10,7 @@ export function useUnreadNotifications() {
   const [unreadCount, setUnreadCount] = useState(0);
 
   const fetchUnread = useCallback(async () => {
-    const token = localStorage.getItem("bookshelf_token");
-    if (!token) return;
+    if (!hasSession()) return;
     try {
       const result = await api.getNotifications({ unread: true, page_size: 1 });
       setUnreadCount(result.total);

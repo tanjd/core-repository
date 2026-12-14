@@ -97,7 +97,10 @@ type Scheduler struct {
 	coversDir string
 	fallback  time.Duration // interval used when setting is absent/invalid
 	client    *http.Client
-	trigger   chan struct{}
+	// coverAllowed gates which cover hosts downloadCover may fetch; tests
+	// swap it to permit a local httptest server.
+	coverAllowed func(string) bool
+	trigger      chan struct{}
 
 	mu         sync.RWMutex
 	running    bool
@@ -131,12 +134,13 @@ func NewScheduler(books repository.BookRepository, admin repository.AdminReposit
 		fallback = defaultInterval
 	}
 	return &Scheduler{
-		books:     books,
-		admin:     admin,
-		coversDir: coversDir,
-		fallback:  fallback,
-		client:    &http.Client{Timeout: 15 * time.Second},
-		trigger:   make(chan struct{}, 1),
+		books:        books,
+		admin:        admin,
+		coversDir:    coversDir,
+		fallback:     fallback,
+		client:       &http.Client{Timeout: 15 * time.Second},
+		coverAllowed: IsCoverURLAllowed,
+		trigger:      make(chan struct{}, 1),
 	}
 }
 
@@ -468,11 +472,9 @@ func (s *Scheduler) setLastResult(result string) {
 
 // refreshBookCover downloads and caches book's cover if it has one hosted
 // externally (not already a locally-cached path). Returns true if the book
-// was updated. Deliberately doesn't check services.IsCoverURLAllowed —
-// unlike the backfill jobs, this only ever re-fetches a CoverURL that was
-// already allowlist-checked once when it was first accepted (at createBook
-// or backfillCover time in internal/handlers/books.go), so it's not a new
-// untrusted-input surface.
+// was updated. downloadCover re-checks IsCoverURLAllowed: createBook keeps
+// the external URL when the initial download fails (including for a
+// non-allow-listed host), so a stored CoverURL isn't guaranteed to be safe.
 func (s *Scheduler) refreshBookCover(book *models.Book) bool {
 	if book.CoverURL == "" || strings.HasPrefix(book.CoverURL, "/") {
 		return false
@@ -501,7 +503,14 @@ func (s *Scheduler) downloadCover(externalURL string) (string, error) {
 	sum := sha256.Sum256([]byte(externalURL))
 	baseName := fmt.Sprintf("%x", sum[:8])
 
-	resp, err := s.client.Get(externalURL) //nolint:noctx
+	if !s.coverAllowed(externalURL) {
+		return "", fmt.Errorf("cover URL host not in allowlist: %s", externalURL)
+	}
+
+	// Copy so the redirect check doesn't alter the shared client's behaviour.
+	client := *s.client
+	client.CheckRedirect = coverRedirectPolicy(s.coverAllowed)
+	resp, err := client.Get(externalURL) //nolint:noctx
 	if err != nil {
 		return "", err
 	}

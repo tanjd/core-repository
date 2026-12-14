@@ -48,7 +48,7 @@ func (h *UnsubscribeHandler) verifyUnsubscribeToken(tokenStr string) (uint, erro
 	var claims unsubscribeClaims
 	token, err := jwt.ParseWithClaims(tokenStr, &claims, func(*jwt.Token) (any, error) {
 		return []byte(h.jwtSecret), nil
-	})
+	}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
 	if err != nil || !token.Valid {
 		return 0, errors.New("invalid or expired link")
 	}

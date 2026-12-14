@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck } from "lucide-react";
@@ -30,8 +31,7 @@ export default function NotificationsPage() {
   const { unreadCount, refetch: refetchUnread } = useUnreadNotifications();
 
   useEffect(() => {
-    const token = localStorage.getItem("bookshelf_token");
-    if (!token) {
+    if (!hasSession()) {
       router.push("/login");
       return;
     }

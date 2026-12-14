@@ -1,5 +1,6 @@
 "use client";
 
+import { hasSession } from "@/lib/session";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
@@ -87,8 +88,7 @@ export function ProfileForm() {
   const [emailChangeDebugCode, setEmailChangeDebugCode] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("bookshelf_token");
-    if (!token) {
+    if (!hasSession()) {
       router.push("/login");
       return;
     }
@@ -119,7 +119,7 @@ export function ProfileForm() {
   // emails (?verifyOtpToken=... / ?confirmEmailToken=...): auto-submit once
   // the authenticated user has loaded above, instead of making them retype
   // the code. Only works when opened in a browser that still holds this
-  // account's bookshelf_token (the useEffect above already redirects to
+  // account's session (the useEffect above already redirects to
   // /login otherwise) — the code is still shown in the email as a fallback.
   // Guarded by a ref (not a useState value in the deps array) so this only
   // ever fires once, on the render where `user` first becomes available.

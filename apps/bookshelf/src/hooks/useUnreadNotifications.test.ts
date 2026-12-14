@@ -27,7 +27,7 @@ describe("useUnreadNotifications", () => {
   });
 
   it("uses the total from the response", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.getNotifications as jest.Mock).mockResolvedValue({ total: 2 });
 
     const { result } = renderHook(() => useUnreadNotifications());
@@ -36,7 +36,7 @@ describe("useUnreadNotifications", () => {
   });
 
   it("exposes a refetch function that fetches immediately", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.getNotifications as jest.Mock).mockResolvedValue({ total: 0 });
 
     const { result } = renderHook(() => useUnreadNotifications());
@@ -49,7 +49,7 @@ describe("useUnreadNotifications", () => {
   });
 
   it("polls again after the interval elapses", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.getNotifications as jest.Mock).mockResolvedValue({ total: 0 });
 
     renderHook(() => useUnreadNotifications());
@@ -60,7 +60,7 @@ describe("useUnreadNotifications", () => {
   });
 
   it("clears the polling interval on unmount", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.getNotifications as jest.Mock).mockResolvedValue({ total: 0 });
 
     const { unmount } = renderHook(() => useUnreadNotifications());

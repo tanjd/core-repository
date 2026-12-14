@@ -41,7 +41,7 @@ describe("useActiveAnnouncements", () => {
   });
 
   it("fetches once on mount, not on an interval, and surfaces only the newest one", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.getActiveAnnouncements as jest.Mock).mockResolvedValue(ANNOUNCEMENTS);
 
     const { result } = renderHook(() => useActiveAnnouncements());
@@ -51,7 +51,7 @@ describe("useActiveAnnouncements", () => {
   });
 
   it("clears the announcement once dismissed and persists the dismissal", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     (api.getActiveAnnouncements as jest.Mock).mockResolvedValue(ANNOUNCEMENTS);
 
     const { result } = renderHook(() => useActiveAnnouncements());
@@ -66,7 +66,7 @@ describe("useActiveAnnouncements", () => {
   });
 
   it("a dismissed announcement stays hidden on a fresh mount", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     localStorage.setItem("bookshelf_dismissed_announcement_id", "2");
     (api.getActiveAnnouncements as jest.Mock).mockResolvedValue(ANNOUNCEMENTS);
 
@@ -77,7 +77,7 @@ describe("useActiveAnnouncements", () => {
   });
 
   it("shows a newer announcement again even if a previous one was dismissed", async () => {
-    localStorage.setItem("bookshelf_token", "abc123");
+    localStorage.setItem("bookshelf_user", "{}");
     localStorage.setItem("bookshelf_dismissed_announcement_id", "1");
     (api.getActiveAnnouncements as jest.Mock).mockResolvedValue(ANNOUNCEMENTS);
 

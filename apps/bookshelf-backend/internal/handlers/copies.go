@@ -406,12 +406,20 @@ func (h *CopyHandler) maybeDeleteOrphanedBook(ctx context.Context, bookID uint) 
 // see internal/handlers/covers.go). A bare external URL, or any removal
 // failure, is silently ignored.
 func (h *CopyHandler) deleteCachedCover(ctx context.Context, coverURL string) {
-	const localPrefix = "/api/covers/"
-	if h.coversDir == "" || !strings.HasPrefix(coverURL, localPrefix) {
+	if h.coversDir == "" {
 		return
 	}
-	filename := strings.TrimPrefix(coverURL, localPrefix)
-	if err := os.Remove(filepath.Join(h.coversDir, filename)); err != nil && !os.IsNotExist(err) {
+	// Only a well-formed "/api/covers/<16 hex>.<ext>" path is ever removed;
+	// anything else (traversal, nested, absolute) is ignored.
+	filename := services.LocalCoverFilename(coverURL)
+	if filename == "" {
+		return
+	}
+	path := filepath.Join(h.coversDir, filename)
+	if rel, relErr := filepath.Rel(filepath.Clean(h.coversDir), path); relErr != nil || strings.HasPrefix(rel, "..") {
+		return
+	}
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
 		zerolog.Ctx(ctx).Warn().Err(err).Str("filename", filename).Msg("could not delete cached cover for orphaned book")
 	}
 }
