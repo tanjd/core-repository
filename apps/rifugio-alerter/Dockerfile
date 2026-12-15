@@ -41,6 +41,7 @@ COPY --from=builder --link /app/apps/rifugio-alerter/src /app/apps/rifugio-alert
 COPY --from=builder --link /app/libs/telegram-bot-shared/src /app/libs/telegram-bot-shared/src
 
 RUN adduser --disabled-password --gecos "" appuser \
+    && mkdir -p /app/apps/rifugio-alerter/data \
     && chown -R appuser:appuser /app
 
 USER appuser
@@ -48,6 +49,7 @@ USER appuser
 ENV PYTHONUNBUFFERED=1
 ENV PATH="/app/apps/rifugio-alerter/.venv/bin:$PATH"
 ENV PYTHONPATH="/app/apps/rifugio-alerter"
+
 
 EXPOSE 8080
 
