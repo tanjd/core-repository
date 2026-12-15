@@ -50,8 +50,6 @@ ENV PYTHONUNBUFFERED=1
 ENV PATH="/app/apps/rifugio-alerter/.venv/bin:$PATH"
 ENV PYTHONPATH="/app/apps/rifugio-alerter"
 
-# Declare data directory as volume for SQLite persistence (the watches live here)
-VOLUME ["/app/apps/rifugio-alerter/data"]
 
 EXPOSE 8080
 
