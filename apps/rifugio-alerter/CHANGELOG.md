@@ -1,3 +1,13 @@
+## 0.1.2 (2026-12-15)
+
+### 🩹 Fixes
+
+- **rifugio-alerter:** ignore blank env vars and make the data dir writable ([#293](https://github.com/tanjd/core-repository/pull/293))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 0.1.1 (2026-12-15)
 
 ### 🚀 Features
