@@ -6,6 +6,15 @@ from dataclasses import dataclass, field
 from telegram_bot_shared.env import parse_admin_chat_ids, require_bot_token, select_bot_token
 
 
+def _env(name: str, default: str) -> str:
+    """Env var, treating unset *and blank* as missing.
+
+    Compose's `${VAR}` expands to "" when VAR is undefined, which would otherwise turn
+    `DB_PATH` into an empty (throwaway) database and crash `int("")` for the numeric settings.
+    """
+    return (os.getenv(name) or "").strip() or default
+
+
 @dataclass
 class Config:
     """Bot configuration."""
@@ -24,13 +33,13 @@ class Config:
         """Load config from environment variables."""
         return cls(
             telegram_bot_token=select_bot_token(),
-            health_check_port=int(os.getenv("HEALTH_CHECK_PORT", "8080")),
+            health_check_port=int(_env("HEALTH_CHECK_PORT", "8080")),
             admin_chat_ids=parse_admin_chat_ids(),
-            db_path=os.getenv("DB_PATH", "data/rifugio_alerter.db"),
-            check_interval_minutes=int(os.getenv("CHECK_INTERVAL_MINUTES", "15")),
-            selftest_interval_minutes=int(os.getenv("SELFTEST_INTERVAL_MINUTES", "60")),
-            manual_check_cooldown_seconds=int(os.getenv("MANUAL_CHECK_COOLDOWN_SECONDS", "60")),
-            max_watches_per_chat=int(os.getenv("MAX_WATCHES_PER_CHAT", "20")),
+            db_path=_env("DB_PATH", "data/rifugio_alerter.db"),
+            check_interval_minutes=int(_env("CHECK_INTERVAL_MINUTES", "15")),
+            selftest_interval_minutes=int(_env("SELFTEST_INTERVAL_MINUTES", "60")),
+            manual_check_cooldown_seconds=int(_env("MANUAL_CHECK_COOLDOWN_SECONDS", "60")),
+            max_watches_per_chat=int(_env("MAX_WATCHES_PER_CHAT", "20")),
         )
 
     def validate(self) -> None:
