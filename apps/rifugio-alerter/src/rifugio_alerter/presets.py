@@ -27,4 +27,10 @@ PRESETS: dict[str, Hut] = {
     "pederue": Hut(
         "Albergo Rifugio Pederü", "bsuedtirol:10716", "https://www.pederue.it/en#Y7D0a11V"
     ),
+    # Planyo lists each room as its own calendar; the adapter sums free beds across all rooms.
+    "biella": Hut(
+        "Rifugio Biella",
+        "planyo:67368",
+        "https://www.planyo.com/booking.php?calendar=67368&mode=resource_list",
+    ),
 }

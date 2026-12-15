@@ -212,3 +212,19 @@ def test_format_health_states():
     assert "❌ <b>Scotoni</b> · failing (4×) · last ok 3h ago" in text
     assert "no &lt;script&gt;" in text and "⚪ <b>Lagazuoi</b> · not tested yet" in text
     assert "nothing to test" in format_health([], now)
+
+
+async def test_planyo_selftest(monkeypatch):
+    def feed(request):
+        start = request.url.params["start"]
+        row = {"resourceId": "1", "start": f"{start}T00:00:00+02:00", "av": 0, "item_type": "av"}
+        return httpx.Response(200, text="cb(" + json.dumps([row]) + ");")
+
+    mock_http(monkeypatch, feed)
+    prov = get_provider("planyo:67368")
+    assert (await prov.selftest("")).ok
+    mock_http(monkeypatch, lambda r: httpx.Response(200, text="<html>changed</html>"))
+    bad = await prov.selftest("")
+    assert not bad.ok and "JSONP" in bad.detail
+    mock_http(monkeypatch, lambda r: httpx.Response(200, text="cb([]);"))
+    assert "wrong id" in (await prov.selftest("")).detail
