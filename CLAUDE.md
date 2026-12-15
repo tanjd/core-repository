@@ -262,6 +262,12 @@ scratch script, not to block work on one existing everywhere.
 
 ## Known gaps / deferred work
 
+- Dockerfile `VOLUME`: `index-watch` and `otobr-buddy` still declare it for their SQLite `data/`
+  folder; no other app does (`rifugio-alerter` dropped it, and `bookshelf-backend`,
+  `food-maps-backend`, `ledger-lens-backend` and `table-talks` never had it). Every deployment
+  mounts that folder explicitly via compose, so the line adds nothing, and without a mount it
+  silently creates an orphaned anonymous volume. Drop it from those two and keep the `mkdir -p` +
+  `chown` for the app user; do both in one PR, since each app gets a release.
 - Nx moves in lockstep with `@nx-go/nx-go` (its Go plugin, used by `food-maps-backend` and
   `bookshelf-backend`): nx-go's `@nx/devkit` range decides the highest usable Nx. Nx was capped
   below 23 until nx-go 24.0.0 (devkit `^24`) shipped; it's now on 24.1.x. Before any Nx bump,
