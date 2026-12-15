@@ -321,6 +321,8 @@ importers:
 
   apps/otobr-buddy: {}
 
+  apps/rifugio-alerter: {}
+
   apps/table-talks: {}
 
 packages:

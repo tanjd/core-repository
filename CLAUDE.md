@@ -42,6 +42,8 @@ release process); the list below is just an index into the per-app files.
   servers rather than mocks. See `apps/bookshelf-e2e/CLAUDE.md`.
 - `apps/bookshelf-bot` — Telegram bot (links a member's Telegram account to their bookshelf
   account for push notifications), Python/uv. See `apps/bookshelf-bot/CLAUDE.md`.
+- `apps/rifugio-alerter` — Telegram bot (Alta Via 1 hut availability watcher), Python/uv. See
+  `apps/rifugio-alerter/CLAUDE.md`.
 - `tools/generators/telegram-bot` — local Nx generator for scaffolding new bots.
 
 ## Common commands

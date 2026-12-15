@@ -30,6 +30,7 @@ apps/bookshelf-backend/data
 apps/food-maps-backend/data
 apps/ledger-lens-backend/data
 apps/index-watch/data
+apps/rifugio-alerter/data
 
 # defense-in-depth: catch stray db files anywhere else in the tree
 **/*.db

@@ -44,3 +44,8 @@ updates:
     directory: "/apps/bookshelf-bot"
     schedule:
       interval: "weekly"
+
+  - package-ecosystem: "uv"
+    directory: "/apps/rifugio-alerter"
+    schedule:
+      interval: "weekly"

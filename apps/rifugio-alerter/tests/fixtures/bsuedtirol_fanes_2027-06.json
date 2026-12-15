@@ -1,0 +1,75 @@
+[
+  {
+    "date": "2027-06-04",
+    "departures": [
+      {
+        "departure": "2027-06-05",
+        "rule": "departure_possible"
+      },
+      {
+        "departure": "2027-06-06",
+        "rule": "departure_possible"
+      },
+      {
+        "departure": "2027-06-07",
+        "rule": "departure_possible"
+      },
+      {
+        "departure": "2027-06-08",
+        "rule": "departure_possible"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-05",
+    "departures": [
+      {
+        "departure": "2027-06-06",
+        "rule": "departure_possible"
+      },
+      {
+        "departure": "2027-06-07",
+        "rule": "departure_possible"
+      },
+      {
+        "departure": "2027-06-08",
+        "rule": "departure_possible"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-06",
+    "departures": [
+      {
+        "departure": "2027-06-07",
+        "rule": "departure_possible"
+      },
+      {
+        "departure": "2027-06-08",
+        "rule": "departure_possible"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-07",
+    "departures": [
+      {
+        "departure": "2027-06-08",
+        "rule": "departure_possible"
+      }
+    ]
+  },
+  {
+    "date": "2027-06-14",
+    "departures": [
+      {
+        "departure": "2027-06-15",
+        "rule": "minimum_stay_not_fulfilled"
+      },
+      {
+        "departure": "2027-06-16",
+        "rule": "departure_possible"
+      }
+    ]
+  }
+]

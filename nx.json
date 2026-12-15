@@ -143,7 +143,8 @@
       "bookshelf-backend",
       "bookshelf",
       "otobr-buddy",
-      "bookshelf-bot"
+      "bookshelf-bot",
+      "rifugio-alerter"
     ],
     "projectsRelationship": "independent",
     "version": {
