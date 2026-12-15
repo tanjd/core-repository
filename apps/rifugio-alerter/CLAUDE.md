@@ -34,7 +34,7 @@ opens up. Scaffolded via `make new-bot`; uses `python-telegram-bot[job-queue]` f
 
 - **Self-tests** (`Provider.selftest`, per adapter) check the site's _structure_, not whether
   nights are free: BookingSüdtirol (rooms list non-empty, availabilities shape, only known `rule`
-  values), Bukly (`data-page` calendar keys), Lagazuoi (one day cell per day of the month). A
+  values), Bukly (`data-page` calendar keys), Lagazuoi (one day cell per day of the month), Planyo (JSONP list with `av` entries). A
   sold-out hut is healthy; a changed page/API is not. `selftest.run_selftest` alerts after
   `FAILS_BEFORE_ALERT` consecutive failures (once), and again on recovery; state lives in the
   `provider_health` table, keyed `<provider spec> <host>`. The `selftest_all` job runs hourly
@@ -68,5 +68,10 @@ Spec = `<adapter>[:arg...]`, resolved by `providers/base.get_provider`; known hu
 - `lagazuoi` — scrapes the server-rendered month calendar (`td.libero` / `td.chiuso`, beds from
   the day modal, must cover the party). Month navigation reads the base page's `prm` and
   header month instead of hardcoding the index scheme.
+- `planyo:<site_id>` — Planyo booking calendar (Biella, `planyo:67368`). The UI is one calendar per
+  room, but `planyo.com/fetch-sch.php?id=<site>&is_day=1&start&end` (JSONP) returns every room in one
+  call: per room per night `av` = free beds (0 when full/closed/unreleased). Available iff beds
+  summed over all rooms >= party (the party may be split across rooms). Find a site's id in the
+  `calendar=` param of its booking URL. Self-test: feed is a JSONP list with `av` entries.
 - "Full", "closed" and "not yet released" are indistinguishable on all of these sites — all
   report `available=False`. Fixtures in `tests/fixtures/` are trimmed real responses.

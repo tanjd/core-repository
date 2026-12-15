@@ -1,6 +1,11 @@
 """Availability providers: one adapter per hut booking system."""
 
-from rifugio_alerter.providers import bsuedtirol, bukly, lagazuoi  # noqa: F401  (registers adapters)
+from rifugio_alerter.providers import (  # noqa: F401  (registers adapters)
+    bsuedtirol,
+    bukly,
+    lagazuoi,
+    planyo,
+)
 from rifugio_alerter.providers.base import (
     Availability,
     Provider,

@@ -12,6 +12,7 @@ from rifugio_alerter.providers import get_provider, http
 from rifugio_alerter.providers.bsuedtirol import guests_param, night_available
 from rifugio_alerter.providers.bukly import parse_priced_dates
 from rifugio_alerter.providers.lagazuoi import day_status, month_of
+from rifugio_alerter.providers.planyo import free_beds, parse_feed
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -139,3 +140,43 @@ async def test_lagazuoi_navigates_and_checks_beds(monkeypatch):
 async def test_lagazuoi_header_missing_is_unknown(monkeypatch):
     mock_http(monkeypatch, lambda r: httpx.Response(200, text="<html></html>"))
     assert (await get_provider("lagazuoi").check("", date(2027, 6, 7), 2)).available is None
+
+
+def planyo_feed() -> str:
+    """The saved feed is stored as plain JSON; the live endpoint wraps it as JSONP."""
+    return f"cb({(FIX / 'planyo_biella_2027-07.json').read_text()});"
+
+
+# --- Planyo (Biella) --------------------------------------------------------------------
+
+
+def test_planyo_free_beds_from_real_feed():
+    entries = parse_feed(planyo_feed())
+    assert entries is not None
+    rooms = free_beds(entries, date(2027, 7, 5))
+    assert rooms is not None and len(rooms) == 8 and sum(rooms.values()) == 15
+    assert sum(free_beds(entries, date(2027, 7, 6)).values()) == 0  # full/closed
+    assert free_beds(entries, date(2030, 1, 1)) is None  # not in the feed
+
+
+def test_planyo_unrecognised_feed_is_none():
+    assert parse_feed("<html>maintenance</html>") is None
+    assert parse_feed('cb({"error":1});') is None
+
+
+async def test_planyo_request_shape_and_party_size(monkeypatch):
+    feed = planyo_feed()
+    seen = mock_http(monkeypatch, lambda r: httpx.Response(200, text=feed))
+    prov = get_provider("planyo:67368")
+    assert (await prov.check("", date(2027, 7, 9), 9)).available is True  # 9 beds across rooms
+    assert (await prov.check("", date(2027, 7, 9), 10)).available is False
+    assert (await prov.check("", date(2027, 7, 6), 1)).available is False
+    q = seen[0].url.params
+    assert (q["id"], q["start"], q["end"]) == ("67368", "2027-07-09", "2027-07-10")
+    assert "resource_id" not in q  # one request covers every room
+
+
+async def test_planyo_night_missing_from_feed_is_unknown(monkeypatch):
+    feed = planyo_feed()
+    mock_http(monkeypatch, lambda r: httpx.Response(200, text=feed))
+    assert (await get_provider("planyo:67368").check("", date(2030, 1, 1), 2)).available is None
