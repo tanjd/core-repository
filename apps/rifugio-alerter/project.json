@@ -1,0 +1,60 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": [
+    "telegram-bot-shared"
+  ],
+  "name": "rifugio-alerter",
+  "projectType": "application",
+  "sourceRoot": "apps/rifugio-alerter/src",
+  "tags": [
+    "lang:python"
+  ],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv sync --locked",
+        "cwd": "apps/rifugio-alerter"
+      }
+    },
+    "docker-build": {},
+    "docker-push": {},
+    "lint": {
+      "cache": true,
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run ruff check . && uv run ruff format --check .",
+        "cwd": "apps/rifugio-alerter"
+      }
+    },
+    "selftest": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run python -m rifugio_alerter.selftest_cli",
+        "cwd": "apps/rifugio-alerter"
+      }
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run python -m rifugio_alerter",
+        "cwd": "apps/rifugio-alerter"
+      }
+    },
+    "test": {
+      "cache": true,
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run pytest",
+        "cwd": "apps/rifugio-alerter"
+      }
+    },
+    "update-deps": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv lock --upgrade && uv sync",
+        "cwd": "apps/rifugio-alerter"
+      }
+    }
+  }
+}
