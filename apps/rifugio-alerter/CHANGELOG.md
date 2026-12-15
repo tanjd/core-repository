@@ -1,3 +1,13 @@
+## 0.1.3 (2026-12-15)
+
+### 🚀 Features
+
+- **rifugio-alerter:** add Rifugio Biella via a Planyo provider ([#295](https://github.com/tanjd/core-repository/pull/295))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 0.1.2 (2026-12-15)
 
 ### 🩹 Fixes
