@@ -1,3 +1,7 @@
+## 0.5.3 (2026-12-15)
+
+This was a version bump only for food-maps-backend to align it with other projects, there were no code changes.
+
 ## 0.5.2 (2026-12-10)
 
 ### 🩹 Fixes

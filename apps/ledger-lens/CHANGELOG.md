@@ -1,3 +1,13 @@
+## 1.10.3 (2026-12-15)
+
+### 🔥 Performance
+
+- **bookshelf,ledger-lens,food-maps:** build with Turbopack ([#273](https://github.com/tanjd/core-repository/pull/273))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 1.10.2 (2026-12-10)
 
 ### 🩹 Fixes

@@ -1,3 +1,7 @@
+## 0.34.3 (2026-12-15)
+
+This was a version bump only for bookshelf-backend to align it with other projects, there were no code changes.
+
 ## 0.34.2 (2026-12-14)
 
 ### 🩹 Fixes

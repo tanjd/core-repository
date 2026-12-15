@@ -1,3 +1,7 @@
+## 1.10.3 (2026-12-15)
+
+This was a version bump only for ledger-lens-backend to align it with other projects, there were no code changes.
+
 ## 1.10.2 (2026-12-10)
 
 ### 🩹 Fixes
