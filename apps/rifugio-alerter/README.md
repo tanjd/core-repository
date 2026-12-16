@@ -1,6 +1,22 @@
 # rifugio-alerter
 
-Telegram bot: rifugio-alerter
+Telegram bot that watches specific hut and night pairs along the Alta Via 1
+(Dolomites) and sends a message when a night opens up. It doesn't book anything.
+
+The huts share no central booking system, so each booking system has its own
+provider adapter. Huts that only take email or phone requests can't be watched.
+
+## Commands
+
+- `/watch` — pick a hut, date and party size, or pass them as
+  `/watch <hut> <date> <party>`
+- `/list` — show what you're watching
+- `/check` — check every watch now
+- `/unwatch` — stop watching
+- `/health` — show whether the scrapers still understand the hut sites
+
+Preset huts live in `src/rifugio_alerter/presets.py`. See [CLAUDE.md](CLAUDE.md)
+for how the providers and self-tests work.
 
 ## Development
 

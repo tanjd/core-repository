@@ -1,7 +1,7 @@
 {
   "projects": [
     {
-      "description": "A personal Nx monorepo housing all of my side projects \u2014 Next.js apps, a Go API, and Python Telegram bots \u2014 sharing CI/CD, linting, and release tooling instead of each living in its own repo.",
+      "description": "A personal Nx monorepo housing all of my side projects \u2014 Next.js and React apps, Go and Python APIs, and Python Telegram bots \u2014 sharing CI/CD, linting, and release tooling instead of each living in its own repo.",
       "eli5": "Like keeping every hobby project in one shared workshop with a common set of tools, instead of a separate workshop (and separate toolbox) for each one.",
       "links": {
         "github": "https://github.com/tanjd/core-repository"
@@ -27,6 +27,20 @@
         "Next.js",
         "SQLite",
         "Self-hosted"
+      ]
+    },
+    {
+      "description": "A Telegram bot that watches mountain huts along the Alta Via 1 trail in the Dolomites and sends a message when a night opens up. The huts don't share a booking system, so it has a separate adapter for each kind of booking site and checks itself for when one changes.",
+      "eli5": "The hut you want is full. Instead of refreshing its website every day, you ask a friend to keep an eye on it and text you if a bed frees up.",
+      "links": {
+        "github": "https://github.com/tanjd/core-repository/tree/main/apps/rifugio-alerter",
+        "live": "https://t.me/RifugioAlerterBot"
+      },
+      "name": "rifugio-alerter",
+      "tags": [
+        "Python",
+        "Telegram Bot",
+        "Web Scraping"
       ]
     },
     {

@@ -115,7 +115,7 @@ function Projects() {
       </p>
       <Grid container spacing={3}>
         {projectsData.projects.map((project) => (
-          <Grid item xs={12} sm={6} md={4} key={project.name}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }} key={project.name}>
             <ProjectCard project={project} />
           </Grid>
         ))}

@@ -6,42 +6,42 @@ contributors. Long-term home for side projects, starting with Telegram bots.
 
 ## 🛠 Tech Stack
 
-- **Build System**: [Nx](https://nx.dev/) (v22.2.2, capped — see "Known gaps"
-  in `CLAUDE.md`)
+- **Build System**: [Nx](https://nx.dev/) 24
 - **Package Manager**: [pnpm](https://pnpm.io/) (pinned via
   `.devcontainer/devcontainer.json`, no `packageManager` field in
   `package.json`)
 - **Languages & Frameworks**:
   - Python 3.15 (uv + Ruff)
-  - Go 1.27 (huma + chi + SQLite via `mattn/go-sqlite3`, cgo)
-  - Next.js / React
+  - Go 1.27 (huma APIs on SQLite, cgo)
+  - Next.js, and React on Vite
 - **Development Environment**: DevContainers
 - **CI/CD**: GitHub Actions (`ci.yml` on every push/PR to `main`,
   `release.yml` on push to `main` for versioning, `publish.yml` on release
   for image publishing)
 
-## 📁 Repository Structure
+## 📁 Projects
 
-```
-.
-├── apps/
-│   ├── food-maps/              # Next.js frontend
-│   ├── food-maps-backend/      # Go API (huma + chi + SQLite)
-│   ├── food-maps-e2e/          # Playwright E2E tests for food-maps
-│   ├── index-watch/            # Telegram bot (index drawdown tracker), Python/uv
-│   ├── table-talks/            # Telegram bot (conversation card game), Python/uv
-│   ├── otobr-buddy/            # Telegram bot (1:1 Bible reading partnerships), Python/uv
-│   ├── ledger-lens-backend/    # FastAPI portfolio-analysis API, Python/uv
-│   ├── ledger-lens/            # Next.js portfolio-analysis dashboard
-│   ├── bookshelf-backend/      # Go API (huma + GORM/SQLite), book-lending app
-│   └── bookshelf/              # Next.js frontend for the above
-├── libs/
-│   └── food-maps-data/         # Shared TS lib (@tanjd/food-maps-data path alias)
-├── tools/
-│   └── generators/
-│       └── telegram-bot/       # Local Nx generator for scaffolding new bots
-└── ...
-```
+| Project                                           | What it is                                                                   | Stack            |
+| ------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------- |
+| [`rifugio-alerter`](apps/rifugio-alerter)         | Telegram bot that alerts when a night opens at an Alta Via 1 (Dolomites) hut | Python           |
+| [`index-watch`](apps/index-watch)                 | Telegram bot tracking stock index drawdowns                                  | Python           |
+| [`table-talks`](apps/table-talks)                 | Telegram bot dealing conversation-starter cards                              | Python           |
+| [`otobr-buddy`](apps/otobr-buddy)                 | Telegram bot for one-to-one Bible reading partnerships                       | Python           |
+| [`bookshelf`](apps/bookshelf)                     | Community book-lending app                                                   | Next.js          |
+| [`bookshelf-backend`](apps/bookshelf-backend)     | API for `bookshelf`                                                          | Go               |
+| [`bookshelf-bot`](apps/bookshelf-bot)             | Links a Telegram account to `bookshelf` for notifications                    | Python           |
+| [`ledger-lens`](apps/ledger-lens)                 | Portfolio analysis dashboard                                                 | Next.js          |
+| [`ledger-lens-backend`](apps/ledger-lens-backend) | Portfolio CSV ingestion and analysis API                                     | Python (FastAPI) |
+| [`food-maps`](apps/food-maps)                     | Browse saved places by country and city (early stage)                        | Next.js          |
+| [`food-maps-backend`](apps/food-maps-backend)     | API for `food-maps`                                                          | Go               |
+| [`jeddy-tan`](apps/jeddy-tan)                     | Personal portfolio site                                                      | React + Vite     |
+
+Alongside them:
+
+- `apps/bookshelf-e2e`, `apps/food-maps-e2e`: Playwright end-to-end tests
+- `libs/food-maps-data`: shared TypeScript lib
+- `libs/telegram-bot-shared`: shared Python lib for the bots
+- `tools/generators/telegram-bot`: Nx generator for scaffolding new bots
 
 ## 🚀 Getting Started
 
@@ -80,8 +80,8 @@ Prefer the `make` targets below over raw `pnpm nx` invocations — run
 `make help` for the full, current list.
 
 ```bash
-make setup      # full local dev: pnpm install --frozen-lockfile + Playwright chromium + goimports + rtk init (Claude/Cursor)
-make setup-ci   # what the devcontainer's post-create runs under CI (deps + Playwright only; skips goimports/rtk, which are useless in CI)
+make setup      # full local dev: deps, Playwright chromium, pre-commit, govulncheck, goimports, Claude Code, rtk
+make setup-ci   # what the devcontainer's post-create runs under CI (skips the dev-only goimports, Claude Code and rtk)
 make verify     # nx run-many -t build lint test (full local check)
 make affected   # nx affected -t lint test (what CI actually runs)
 make nx-reset   # pnpm nx reset, when a cached result looks stale
@@ -97,10 +97,11 @@ pnpm nx show projects          # list all projects
 pnpm nx <target> <project>     # e.g. pnpm nx test food-maps-backend
 ```
 
-Git commits run Husky (`.husky/pre-commit`): lint-staged (ESLint + Prettier /
+Git commits run Husky (`.husky/pre-commit`): lint-staged (ESLint + oxfmt /
 `gofmt` + `goimports` on staged files), the Python `pre-commit` framework's
-generic sanity checks, and a full `pnpm nx affected -t lint test` — the same
-gate CI runs, so failures surface locally before a push.
+generic sanity checks, `pnpm nx affected -t lint test e2e`, and a check that
+every Go and Python project has its `update-deps` target, so failures surface
+locally before a push.
 
 ## 🧱 Project Management
 
@@ -136,12 +137,12 @@ pnpm nx <target> <project>
 
 ## 🚢 Deployment
 
-Any deployable app owns its own `Dockerfile` under `apps/<name>/`, built with
-the repo root as build context. An app opts into deployment by declaring
-empty `docker-build`/`docker-push` targets in its `project.json` — the
-shared `docker buildx build` command lives once in `nx.json`'s
-`targetDefaults`. Currently dockerized: `food-maps-backend`, `index-watch`
-(`food-maps` is not).
+Deployable apps own a `Dockerfile` under `apps/<name>/`, built with the repo
+root as build context. An app opts in by declaring empty
+`docker-build`/`docker-push` targets in its `project.json`; the shared
+`docker buildx build` command lives once in `nx.json`'s `targetDefaults`.
+Every app in the table above is dockerized except `food-maps` and `jeddy-tan`
+(which deploys through Cloudflare Pages).
 
 - `ci.yml` runs `nx affected -t docker-build` (build-only) on every push/PR
   to `main`.
@@ -152,8 +153,10 @@ shared `docker buildx build` command lives once in `nx.json`'s
   runs `nx run <project>:docker-push`, tagging `latest`, the commit SHA, and
   the released `v<semver>`, pushed to `ghcr.io/tanjd/<app-name>`.
 
-See "Release versioning" in `CLAUDE.md` for the full versioning/publishing
-pipeline, including the PAT-based anti-recursion workaround.
+See the
+[`release-and-deployment` skill](.claude/skills/release-and-deployment/SKILL.md)
+for the full versioning/publishing pipeline, including the PAT-based
+anti-recursion workaround.
 
 ## 🛠 DevContainer Features
 
@@ -161,7 +164,7 @@ pipeline, including the PAT-based anti-recursion workaround.
 - 🟦 Node.js 26 with pnpm
 - 🔷 Go 1.27 with golangci-lint
 - 🐳 Docker-in-Docker with buildx
-- 🔧 Pre-configured VS Code extensions (Ruff, Prettier, Go, even-better-toml, …)
+- 🔧 Pre-configured VS Code extensions (Ruff, oxc, Go, even-better-toml, …)
 - 🐚 ZSH with helpful plugins, shell history, GitHub CLI
 
 ## 🤝 Contributing
@@ -169,8 +172,8 @@ pipeline, including the PAT-based anti-recursion workaround.
 1. Create a new branch for your feature
 2. Make your changes
 3. Run `make verify` (or at minimum `make affected`)
-4. Submit a pull request — CI runs `nx affected -t lint test` and
-   `nx affected -t docker-build` against `main`
+4. Submit a pull request — CI runs `nx affected` for `lint`,
+   `test`, `e2e` and `docker-build` against `main`
 
 ## 📚 Additional Resources
 
