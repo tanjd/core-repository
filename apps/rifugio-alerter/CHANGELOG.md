@@ -1,3 +1,13 @@
+## 0.1.4 (2026-12-18)
+
+### 🚀 Features
+
+- **rifugio-alerter:** probe every preset hut in the hourly self-test ([#305](https://github.com/tanjd/core-repository/pull/305))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 0.1.3 (2026-12-15)
 
 ### 🚀 Features
