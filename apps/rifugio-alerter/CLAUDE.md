@@ -38,7 +38,7 @@ opens up. Scaffolded via `make new-bot`; uses `python-telegram-bot[job-queue]` f
   sold-out hut is healthy; a changed page/API is not. `selftest.run_selftest` alerts after
   `FAILS_BEFORE_ALERT` consecutive failures (once), and again on recovery; state lives in the
   `provider_health` table, keyed `<provider spec> <host>`. The `selftest_all` job runs hourly
-  (`SELFTEST_INTERVAL_MINUTES`); `/health` shows it. Run it by hand against every preset hut with
+  (`SELFTEST_INTERVAL_MINUTES`) and probes every watched site **plus every `PRESETS` hut**, watched or not (so an off-season break is caught early); watchers hear about their own sites, `ADMIN_CHAT_IDS` hear about all of them, and with no admins an unwatched hut is only logged. `/health` shows only the caller's watched sites. Run it by hand against every preset hut with
   `pnpm nx run rifugio-alerter:selftest` (live network - not part of `nx test`).
 - When a new adapter is added it must implement `selftest`, with a test that feeds it a broken page.
 - **Manual checks are throttled** per chat (`MANUAL_CHECK_COOLDOWN_SECONDS`, `ratelimit.Cooldown`)
