@@ -456,23 +456,56 @@ def _health_groups(db: Database, chat_id: str | None = None) -> dict[str, list[W
     return groups
 
 
+_Target = tuple[str, str, set[str], set[str]]  # provider, url, hut names, chats to notify
+
+
+def _watch_targets(db: Database, chat_id: str | None = None) -> dict[str, _Target]:
+    """Sites behind active watches; their watchers are the ones to notify."""
+    return {
+        key: (
+            ws[0].provider,
+            ws[0].url,
+            {short_name(w.hut) for w in ws},
+            {w.chat_id for w in ws},
+        )
+        for key, ws in _health_groups(db, chat_id).items()
+    }
+
+
+def _selftest_targets(db: Database, admin_chat_ids: list[str]) -> dict[str, _Target]:
+    """Watched sites plus every preset hut, watched or not.
+
+    Probing unwatched presets catches a scraper that broke in the off-season before anyone
+    relies on it. Admins are told about every site; nobody else hears about a hut they aren't
+    watching.
+    """
+    targets = _watch_targets(db)
+    for hut in PRESETS.values():
+        key = health_key(hut.provider, hut.url)
+        _, _, names, chats = targets.setdefault(key, (hut.provider, hut.url, set(), set()))
+        names.add(short_name(hut.title))
+        chats.update(str(c) for c in admin_chat_ids)
+    return targets
+
+
 async def _run_selftests(
-    context: ContextTypes.DEFAULT_TYPE, groups: dict[str, list[Watch]]
+    context: ContextTypes.DEFAULT_TYPE,
+    targets: dict[str, _Target],
 ) -> None:
-    """Self-test each group; message the owners of its watches when it breaks or recovers."""
+    """Self-test each target; message the chats concerned when it breaks or recovers."""
     db = _db(context)
-    for key, watches in groups.items():
-        result, event = await run_selftest(db, watches[0].provider, watches[0].url)
+    for key, (provider, url, hut_names, chats) in targets.items():
+        result, event = await run_selftest(db, provider, url)
         if event is HealthEvent.NONE:
             continue
-        names = sorted({short_name(w.hut) for w in watches})
+        names = sorted(hut_names)
         text = (
             format_selftest_broken(names, result.detail)
             if event is HealthEvent.BROKEN
             else format_selftest_recovered(names)
         )
         delivered = 0
-        for chat_id in sorted({w.chat_id for w in watches}):
+        for chat_id in sorted(chats):
             try:
                 await context.bot.send_message(
                     chat_id=chat_id, text=text, parse_mode=ParseMode.HTML
@@ -480,13 +513,14 @@ async def _run_selftests(
                 delivered += 1
             except TelegramError:
                 logger.exception("failed to send %s notice to chat_id=%s", event.value, chat_id)
-        if event is HealthEvent.BROKEN and not delivered:
+        if event is HealthEvent.BROKEN and chats and not delivered:
             db.set_health_alerted(key, False)  # nobody heard it; alert again on the next failure
 
 
 async def selftest_all(context: ContextTypes.DEFAULT_TYPE) -> None:
-    """Scheduled job: verify every watched site still has the structure the scrapers expect."""
-    await _run_selftests(context, _health_groups(_db(context)))
+    """Scheduled job: verify every watched or preset site still has the structure we expect."""
+    config: Config = context.bot_data["config"]
+    await _run_selftests(context, _selftest_targets(_db(context), config.admin_chat_ids))
 
 
 def _health_text(context: ContextTypes.DEFAULT_TYPE, chat_id: str) -> str:
@@ -563,7 +597,7 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
             await query.answer(f"\u23f3 Just tested - try again in {wait}s")
             return
         await query.answer("Testing...")
-        await _run_selftests(context, _health_groups(_db(context), chat_id))
+        await _run_selftests(context, _watch_targets(_db(context), chat_id))
         try:
             await query.edit_message_text(
                 _health_text(context, chat_id),

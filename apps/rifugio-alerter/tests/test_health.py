@@ -11,6 +11,7 @@ from rifugio_alerter import bot
 from rifugio_alerter.config import Config
 from rifugio_alerter.database import Database, Health
 from rifugio_alerter.formatting import format_health
+from rifugio_alerter.presets import PRESETS, Hut
 from rifugio_alerter.providers import SelfTest, get_provider
 from rifugio_alerter.providers import base as pbase
 from rifugio_alerter.providers.lagazuoi import validate_calendar
@@ -96,6 +97,12 @@ class Flaky:
         return r
 
 
+@pytest.fixture(autouse=True)
+def no_presets(monkeypatch):
+    """`selftest_all` also probes PRESETS; keep these tests off the live sites."""
+    monkeypatch.setattr(bot, "PRESETS", {})
+
+
 @pytest.fixture
 def flaky(monkeypatch):
     monkeypatch.setitem(pbase._REGISTRY, "flaky", lambda: Flaky())
@@ -154,6 +161,34 @@ async def test_selftest_job_alerts_every_chat_watching_the_broken_site(flaky):
     ctx.bot.sent.clear()
     await bot.selftest_all(ctx)
     assert all("recovered" in m["text"] for m in ctx.bot.sent) and len(ctx.bot.sent) == 2
+
+
+async def test_unwatched_presets_are_probed_and_only_admins_hear(flaky, monkeypatch):
+    monkeypatch.setattr(
+        bot, "PRESETS", {"x": Hut("Rifugio Nobody", "flaky", "https://nobody.test/")}
+    )
+    ctx = make_ctx(admins=["9"])
+    watch_on(ctx, "1")  # a watcher on a different site; must not hear about Nobody
+    # targets run in order: the watched site first, then the unwatched preset
+    flaky.results = [SelfTest(True, ""), SelfTest(False, "gone")] * 2
+    await bot.selftest_all(ctx)
+    await bot.selftest_all(ctx)  # 2nd consecutive failure of the preset -> BROKEN
+    sent = [(m["chat_id"], m["text"]) for m in ctx.bot.sent]
+    assert sent and all(c == "9" for c, _ in sent)
+    assert any("Nobody" in t and "gone" in t for _, t in sent)
+    assert ctx.bot_data["db"].get_health("flaky nobody.test") is not None
+
+
+async def test_unwatched_preset_without_admins_is_probed_but_nobody_is_messaged(flaky, monkeypatch):
+    monkeypatch.setattr(
+        bot, "PRESETS", {"x": Hut("Rifugio Nobody", "flaky", "https://nobody.test/")}
+    )
+    ctx = make_ctx()
+    flaky.results = [SelfTest(False, "gone")] * 3
+    for _ in range(3):
+        await bot.selftest_all(ctx)
+    assert ctx.bot.sent == []
+    assert ctx.bot_data["db"].get_health("flaky nobody.test").consecutive_failures == 3
 
 
 async def test_undelivered_broken_alert_is_retried(flaky):
@@ -228,3 +263,33 @@ async def test_planyo_selftest(monkeypatch):
     assert not bad.ok and "JSONP" in bad.detail
     mock_http(monkeypatch, lambda r: httpx.Response(200, text="cb([]);"))
     assert "wrong id" in (await prov.selftest("")).detail
+
+
+@pytest.mark.parametrize("key", list(PRESETS))
+async def test_every_preset_selftest_passes_on_a_healthy_site(monkeypatch, key):
+    """Each preset's spec resolves and its self-test accepts a healthy response."""
+    hut = PRESETS[key]
+    if hut.provider.startswith("bsuedtirol"):
+        mock_http(monkeypatch, bs_handler())
+    elif hut.provider == "bukly":
+        page = (FIX / "bukly_scotoni.html").read_text()
+        mock_http(monkeypatch, lambda r: httpx.Response(200, text=page))
+    elif hut.provider == "lagazuoi":
+        pytest.skip("covered by test_lagazuoi_validate_calendar (multi-request, month-dependent)")
+    elif hut.provider.startswith("planyo"):
+
+        def feed(request):
+            start = request.url.params["start"]
+            row = {
+                "resourceId": "1",
+                "start": f"{start}T00:00:00+02:00",
+                "av": 0,
+                "item_type": "av",
+            }
+            return httpx.Response(200, text="cb(" + json.dumps([row]) + ");")
+
+        mock_http(monkeypatch, feed)
+    else:
+        pytest.fail(f"no healthy-site fixture for provider {hut.provider!r}: add one")
+    result = await get_provider(hut.provider).selftest(hut.url)
+    assert result.ok, result.detail
