@@ -174,8 +174,9 @@ scratch script, not to block work on one existing everywhere.
   carry the matching `lang:go`/`lang:python` tag. `make upgrade-go`/`make upgrade-python`
   (`##@ Maintenance` section) resolve projects by that tag (`pnpm nx run-many -t update-deps
   --projects=tag:lang:go`, etc.) rather than a hardcoded list, so a newly tagged project is picked
-  up with no Makefile change. These targets are on-demand/manual, complementing the weekly
-  Dependabot PRs (`.github/dependabot.yml`), not replacing them. New bots scaffolded via
+  up with no Makefile change. These targets are on-demand/manual and are the only upgrade path:
+  Dependabot PRs are off (no `.github/dependabot.yml`, security updates disabled in repo settings). Alerts stay on; use the `fix-vulnerabilities` skill to
+  check and fix them. New bots scaffolded via
   `make new-bot` get both the tag and the target automatically from the generator
   (`tools/generators/telegram-bot/generator.js`) — no further steps needed. A hand-added Go app,
   or a Python app created without the generator, needs both added manually — run

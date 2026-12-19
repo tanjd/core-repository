@@ -83,7 +83,7 @@ upgrade-python: ## Upgrade Python dependencies for every project tagged lang:pyt
 upgrade-pnpm: ## Upgrade pnpm workspace dependencies to their latest versions
 	pnpm update -r --latest
 
-upgrade-deps: upgrade-go upgrade-python upgrade-pnpm ## Upgrade Go, Python, and pnpm deps across the workspace (manual/on-demand — Dependabot already runs this weekly); run `make verify` after and review the diff before committing
+upgrade-deps: upgrade-go upgrade-python upgrade-pnpm ## Upgrade Go, Python, and pnpm deps across the workspace (manual/on-demand); run `make verify` after and review the diff before committing
 
 check-required-targets: ## Verify every Go/Python project (by go.mod/pyproject.toml) is tagged lang:go/lang:python and defines update-deps
 	@bash tools/check-required-targets.sh

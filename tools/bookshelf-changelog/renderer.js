@@ -13,9 +13,7 @@ function runGit(command) {
   return execSync(command, { encoding: "utf8" });
 }
 
-module.exports = class BookshelfChangelogRenderer extends (
-  DefaultChangelogRenderer
-) {
+module.exports = class BookshelfChangelogRenderer extends DefaultChangelogRenderer {
   async render() {
     const base = await super.render();
     if (!base || !shouldAnnotateProject(this.project)) {
