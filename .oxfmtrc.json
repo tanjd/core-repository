@@ -5,6 +5,7 @@
     "*.toml",
     ".github/CODEOWNERS",
     "pnpm-lock.yaml",
+    "**/CHANGELOG.md",
     "**/.git",
     "**/.svn",
     "**/.hg",

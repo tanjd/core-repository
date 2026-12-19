@@ -61,14 +61,19 @@ jobs:
           cacheFrom: ${{ env.IMAGE }}
           push: always
           runCmd: |
+            # devcontainers/ci runs this with plain `bash -c`: without -e, only
+            # the last command's exit status would decide whether the job fails.
+            set -e
+
             # Nx daemon (enabled locally via devcontainer.json's containerEnv for
             # interactive dev) is flaky in this ephemeral, single-command CI
             # container - disable it here rather than for local dev.
             export NX_DAEMON=false
             pnpm install --frozen-lockfile
             pnpm exec playwright install --with-deps chromium
-            pnpm format
+            pnpm exec oxfmt --check
             pre-commit run --all-files
+            bash tools/check-required-targets.sh
             npx nx affected --base=${{ env.NX_BASE }} --head=${{ env.NX_HEAD }} -t lint test --verbose
             npx nx affected --base=${{ env.NX_BASE }} --head=${{ env.NX_HEAD }} -t e2e --verbose
 
