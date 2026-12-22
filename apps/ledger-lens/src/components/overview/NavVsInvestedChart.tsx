@@ -11,6 +11,12 @@ import {
   YAxis,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  ChartTable,
+  RangeButtons,
+  useYearRange,
+} from "@/components/shared/ChartTools";
+import { SERIES } from "@/lib/chart-colors";
 import type { DepositTimeseriesItem, NavTimeseriesItem } from "@/lib/types";
 import { fmtUsd } from "@/lib/formatters";
 
@@ -25,7 +31,8 @@ export function NavVsInvestedChart({ navData, depositData, hasMoomoo }: Props) {
     depositData.map((d) => [d.year, d.cumulative_deposits]),
   );
 
-  const chartData = navData.map((nav) => ({
+  const { range, setRange, visible, enabled } = useYearRange(navData);
+  const chartData = visible.map((nav) => ({
     year: String(nav.year),
     "Portfolio NAV": nav.nav_current,
     "Total Invested": depositMap.get(nav.year) ?? 0,
@@ -33,7 +40,7 @@ export function NavVsInvestedChart({ navData, depositData, hasMoomoo }: Props) {
 
   return (
     <Card>
-      <CardHeader className="pb-1">
+      <CardHeader className="flex flex-row items-center justify-between pb-1">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           Portfolio Value vs Total Invested
           {hasMoomoo && (
@@ -42,6 +49,7 @@ export function NavVsInvestedChart({ navData, depositData, hasMoomoo }: Props) {
             </span>
           )}
         </CardTitle>
+        {enabled && <RangeButtons range={range} onChange={setRange} />}
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={240}>
@@ -62,7 +70,7 @@ export function NavVsInvestedChart({ navData, depositData, hasMoomoo }: Props) {
             <Line
               type="monotone"
               dataKey="Portfolio NAV"
-              stroke="#3b82f6"
+              stroke={SERIES.primary}
               strokeWidth={2}
               dot={{ r: 4 }}
               activeDot={{ r: 6 }}
@@ -70,7 +78,7 @@ export function NavVsInvestedChart({ navData, depositData, hasMoomoo }: Props) {
             <Line
               type="monotone"
               dataKey="Total Invested"
-              stroke="#8b5cf6"
+              stroke={SERIES.secondary}
               strokeWidth={2}
               strokeDasharray="5 5"
               dot={{ r: 4 }}
@@ -78,6 +86,15 @@ export function NavVsInvestedChart({ navData, depositData, hasMoomoo }: Props) {
             />
           </LineChart>
         </ResponsiveContainer>
+        <ChartTable
+          caption="Portfolio value versus total invested"
+          columns={["Year", "Portfolio NAV", "Total invested"]}
+          rows={chartData.map((d) => [
+            d.year,
+            fmtUsd(d["Portfolio NAV"]),
+            fmtUsd(d["Total Invested"]),
+          ])}
+        />
       </CardContent>
     </Card>
   );

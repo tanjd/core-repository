@@ -6,7 +6,7 @@ import type {
   PnlTimeseriesItem,
   XirrTimeseriesItem,
 } from "@/lib/types";
-import { fmtUsd, fmtSgd, pnlColor } from "@/lib/formatters";
+import { fmtUsd, fmtSgd, pnlColor, trendArrow } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { DcaItem } from "@/lib/types";
 
@@ -70,6 +70,7 @@ export function AllTimeSummaryCards({
       value: `${cumulativeTwr >= 0 ? "+" : ""}${cumulativeTwr.toFixed(2)}%`,
       subtitle: "Compounded across all years",
       valueClass: pnlColor(cumulativeTwr),
+      trend: cumulativeTwr,
     },
     ...(latestXirr !== null
       ? [
@@ -78,6 +79,7 @@ export function AllTimeSummaryCards({
             value: `${latestXirr >= 0 ? "+" : ""}${latestXirr.toFixed(2)}%`,
             subtitle: "Weighted by when you actually deposited/withdrew",
             valueClass: pnlColor(latestXirr),
+            trend: latestXirr,
           },
         ]
       : []),
@@ -96,12 +98,14 @@ export function AllTimeSummaryCards({
       value: fmtUsd(totalNetDividends),
       subtitle: "After withholding tax",
       valueClass: pnlColor(totalNetDividends),
+      trend: totalNetDividends,
     },
     {
       title: "Total Realized P&L",
       value: fmtUsd(totalRealized),
       subtitle: "All closed positions",
       valueClass: pnlColor(totalRealized),
+      trend: totalRealized,
     },
     {
       title: "Unrealized P&L",
@@ -110,6 +114,7 @@ export function AllTimeSummaryCards({
         ? `Open positions (${latestYear})`
         : "Open positions",
       valueClass: pnlColor(latestUnrealized),
+      trend: latestUnrealized,
     },
   ];
 
@@ -127,6 +132,15 @@ export function AllTimeSummaryCards({
               data-val=""
               className={cn("text-xl font-bold tracking-tight", c.valueClass)}
             >
+              {"trend" in c && c.trend !== undefined && trendArrow(c.trend) && (
+                <span
+                  role="img"
+                  aria-label={c.trend > 0 ? "up" : "down"}
+                  className="mr-1 align-[0.15em] text-[0.55em]"
+                >
+                  {trendArrow(c.trend)}
+                </span>
+              )}
               {c.value}
             </p>
             {c.subtitle && (

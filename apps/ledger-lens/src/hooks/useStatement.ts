@@ -12,6 +12,11 @@ import {
   getIncomeUrl,
   getOverviewUrl,
   getPerformanceUrl,
+  getRealizedUrl,
+  getRiskUrl,
+  getSymbolUrl,
+  SYMBOLS_URL,
+  getWithholdingUrl,
   getTimeseriesUrl,
   getTradesUrl,
   getXirrUrl,
@@ -35,9 +40,13 @@ import type {
   PerformanceResponse,
   PnlTimeseriesItem,
   PositionTimeseriesItem,
+  RealizedResponse,
+  RiskResponse,
+  SymbolDetail,
   TradesResponse,
   UploadLogItem,
   VersionResponse,
+  WithholdingResponse,
   XirrTimeseriesItem,
 } from "@/lib/types";
 
@@ -78,6 +87,29 @@ export function useCashflows(year: number | null) {
 export function usePerformance(year: number | null) {
   const key = year ? getPerformanceUrl(year) : null;
   return useSWR<PerformanceResponse>(key, fetcher);
+}
+
+/** year = null fetches every year; pass `enabled=false` to hold off until a year is known. */
+export function useRealized(year: number | null, broker?: string | null) {
+  return useSWR<RealizedResponse>(getRealizedUrl(year, broker), fetcher);
+}
+
+export function useWithholding(year: number | null, broker?: string | null) {
+  return useSWR<WithholdingResponse>(getWithholdingUrl(year, broker), fetcher);
+}
+
+export function useSymbols() {
+  return useSWR<string[]>(SYMBOLS_URL, fetcher);
+}
+
+export function useSymbolDetail(symbol: string | null, broker?: string | null) {
+  const key = symbol ? getSymbolUrl(symbol, broker) : null;
+  return useSWR<SymbolDetail>(key, fetcher);
+}
+
+export function useRisk(year: number | null, broker?: string | null) {
+  const key = year ? getRiskUrl(year, broker) : null;
+  return useSWR<RiskResponse>(key, fetcher);
 }
 
 // ---------------------------------------------------------------------------

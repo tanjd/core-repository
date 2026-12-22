@@ -10,6 +10,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { DataAsTable } from "@/components/shared/ChartTools";
+import { POSITIVE, SERIES } from "@/lib/chart-colors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { MonthlyCashflow } from "@/lib/types";
 import { fmtMonth, fmtUsd } from "@/lib/formatters";
@@ -50,10 +52,11 @@ export function CashFlowBarChart({ data }: Props) {
               formatter={(v, n) => [fmtUsd(Number(v ?? 0)), String(n ?? "")]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="SGD" fill="#3b82f6" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="USD" fill="#22c55e" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="SGD" fill={SERIES.primary} radius={[3, 3, 0, 0]} />
+            <Bar dataKey="USD" fill={POSITIVE} radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
+        <DataAsTable caption="Cash flows" data={chartData} format={fmtUsd} />
       </CardContent>
     </Card>
   );

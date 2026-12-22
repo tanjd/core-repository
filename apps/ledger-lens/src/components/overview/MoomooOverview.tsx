@@ -83,6 +83,7 @@ export function MoomooOverview({ year, impliedRate }: Props) {
           title="Unrealized P&L"
           value={fmtUsd(unrealizedPnl)}
           valueClass={pnlColor(unrealizedPnl)}
+          trend={unrealizedPnl}
           subtitle="Open positions"
         />
         <KpiCard

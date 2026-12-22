@@ -9,6 +9,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { DataAsTable } from "@/components/shared/ChartTools";
+import { SERIES } from "@/lib/chart-colors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { BenchmarkTimeseriesItem } from "@/lib/types";
 
@@ -77,7 +79,7 @@ export function BenchmarkComparisonChart({ data, symbol }: Props) {
               type="monotone"
               dataKey="portfolio"
               name="portfolio"
-              stroke="#3b82f6"
+              stroke={SERIES.primary}
               strokeWidth={2}
               dot={{ r: 3 }}
               connectNulls
@@ -86,7 +88,7 @@ export function BenchmarkComparisonChart({ data, symbol }: Props) {
               type="monotone"
               dataKey="benchmark"
               name="benchmark"
-              stroke="#a855f7"
+              stroke={SERIES.secondary}
               strokeWidth={2}
               strokeDasharray="4 3"
               dot={{ r: 3 }}
@@ -94,6 +96,11 @@ export function BenchmarkComparisonChart({ data, symbol }: Props) {
             />
           </LineChart>
         </ResponsiveContainer>
+        <DataAsTable
+          caption="Portfolio versus benchmark"
+          data={chartData.map((d) => ({ ...d }))}
+          format={(n) => `${n.toFixed(1)}`}
+        />
         {hasGaps && (
           <p className="mt-2 text-xs text-muted-foreground">
             Some years have no {symbol} price coverage yet — those points are

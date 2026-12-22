@@ -10,6 +10,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  DataAsTable,
+  RangeButtons,
+  useYearRange,
+} from "@/components/shared/ChartTools";
+import { SERIES } from "@/lib/chart-colors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DepositTimeseriesItem } from "@/lib/types";
 import { fmtUsd } from "@/lib/formatters";
@@ -19,7 +25,8 @@ interface Props {
 }
 
 export function DepositVsGrowthChart({ data }: Props) {
-  const chartData = data.map((d) => ({
+  const { range, setRange, visible, enabled } = useYearRange(data);
+  const chartData = visible.map((d) => ({
     year: d.year.toString(),
     Deposits: d.total_deposits,
     Cumulative: d.cumulative_deposits,
@@ -27,10 +34,11 @@ export function DepositVsGrowthChart({ data }: Props) {
 
   return (
     <Card>
-      <CardHeader className="pb-1">
+      <CardHeader className="flex flex-row items-center justify-between pb-1">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           Deposits Over Time
         </CardTitle>
+        {enabled && <RangeButtons range={range} onChange={setRange} />}
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={220}>
@@ -48,10 +56,23 @@ export function DepositVsGrowthChart({ data }: Props) {
               formatter={(v, n) => [fmtUsd(Number(v ?? 0)), String(n ?? "")]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Deposits" fill="#3b82f6" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="Cumulative" fill="#8b5cf6" radius={[3, 3, 0, 0]} />
+            <Bar
+              dataKey="Deposits"
+              fill={SERIES.primary}
+              radius={[3, 3, 0, 0]}
+            />
+            <Bar
+              dataKey="Cumulative"
+              fill={SERIES.secondary}
+              radius={[3, 3, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
+        <DataAsTable
+          caption="Deposits over time"
+          data={chartData}
+          format={fmtUsd}
+        />
       </CardContent>
     </Card>
   );

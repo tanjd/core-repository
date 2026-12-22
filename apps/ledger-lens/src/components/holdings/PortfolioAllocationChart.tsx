@@ -1,26 +1,16 @@
 "use client";
 
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ExposureBars } from "@/components/risk/ExposureBars";
 import type { PositionItem } from "@/lib/types";
-import { fmtUsd } from "@/lib/formatters";
-
-const COLORS = [
-  "#3b82f6",
-  "#22c55e",
-  "#f59e0b",
-  "#8b5cf6",
-  "#ec4899",
-  "#14b8a6",
-  "#f97316",
-  "#6366f1",
-];
 
 interface Props {
   positions: PositionItem[];
   title?: string;
 }
 
+const TOP_N = 10;
+
+/** Sorted bars rather than a pie: lengths compare far more accurately than angles. */
 export function PortfolioAllocationChart({
   positions,
   title = "Portfolio Allocation",
@@ -32,69 +22,24 @@ export function PortfolioAllocationChart({
       bySymbol.set(p.symbol, (bySymbol.get(p.symbol) ?? 0) + p.current_value);
     }
   }
-  const data = [...bySymbol.entries()]
-    .map(([symbol, value]) => ({ symbol, value }))
-    .sort((a, b) => b.value - a.value);
+  const sorted = [...bySymbol.entries()].sort((a, b) => b[1] - a[1]);
+  const total = sorted.reduce((s, [, v]) => s + v, 0);
+  if (total === 0) return null;
 
-  const total = data.reduce((s, d) => s + d.value, 0);
-
-  if (data.length === 0) return null;
-
-  return (
-    <Card className="flex flex-col">
-      <CardHeader className="pb-1">
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col items-center gap-4 md:flex-row">
-        <ResponsiveContainer width="100%" height={160}>
-          <PieChart>
-            <Pie
-              data={data}
-              dataKey="value"
-              nameKey="symbol"
-              cx="50%"
-              cy="50%"
-              innerRadius={45}
-              outerRadius={70}
-              paddingAngle={2}
-            >
-              {data.map((_, i) => (
-                <Cell key={i} fill={COLORS[i % COLORS.length]} />
-              ))}
-            </Pie>
-            <Tooltip
-              formatter={(v) => fmtUsd(Number(v ?? 0))}
-              contentStyle={{ fontSize: 12 }}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="w-full space-y-1.5 text-sm">
-          {data.map((d, i) => (
-            <div key={d.symbol} className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span
-                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ background: COLORS[i % COLORS.length] }}
-                />
-                <span className="text-muted-foreground">{d.symbol}</span>
-              </div>
-              <div className="text-right">
-                <span data-val="" className="font-medium">
-                  {fmtUsd(d.value)}
-                </span>
-                <span
-                  data-val=""
-                  className="ml-2 text-xs text-muted-foreground"
-                >
-                  {total > 0 ? ((d.value / total) * 100).toFixed(1) : "0"}%
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
-  );
+  const head = sorted.slice(0, TOP_N);
+  const tail = sorted.slice(TOP_N);
+  const items = head.map(([label, value]) => ({
+    label,
+    value,
+    weight_pct: (value / total) * 100,
+  }));
+  if (tail.length > 0) {
+    const value = tail.reduce((s, [, v]) => s + v, 0);
+    items.push({
+      label: `Other (${tail.length})`,
+      value,
+      weight_pct: (value / total) * 100,
+    });
+  }
+  return <ExposureBars title={title} items={items} currency="USD" />;
 }

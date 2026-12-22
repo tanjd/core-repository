@@ -4,6 +4,7 @@ import { AllTimeSummaryCards } from "@/components/overview/AllTimeSummaryCards";
 import { YearSummaryTable } from "@/components/overview/YearSummaryTable";
 import { NavVsInvestedChart } from "@/components/overview/NavVsInvestedChart";
 import { PortfolioAllocationChart } from "@/components/holdings/PortfolioAllocationChart";
+import { HeadlineRow } from "@/components/overview/HeadlineRow";
 import { KpiCard } from "@/components/overview/KpiCard";
 import { AssetAllocationChart } from "@/components/overview/AssetAllocationChart";
 import { ChangeInNavTable } from "@/components/overview/ChangeInNavTable";
@@ -81,6 +82,16 @@ export function CombinedOverview({
             Change year using selector above
           </p>
         </div>
+      )}
+
+      {selectedYear && navData && dividendData && (
+        <HeadlineRow
+          year={selectedYear}
+          navData={navData}
+          dividendData={dividendData}
+          xirrData={xirrData}
+          includesEstimate={hasMoomoo && !selectedBroker}
+        />
       )}
 
       {/* ── All-time summary ─────────────────────────────────────── */}
@@ -213,6 +224,7 @@ export function CombinedOverview({
                   title="Time-Weighted Return"
                   value={fmtPct(yearData.nav.twr_pct)}
                   valueClass={pnlColor(yearData.nav.twr_pct)}
+                  trend={yearData.nav.twr_pct}
                 />
                 <KpiCard
                   title="NAV Change"
@@ -222,6 +234,7 @@ export function CombinedOverview({
                   valueClass={pnlColor(
                     yearData.nav.current_total - yearData.nav.prior_total,
                   )}
+                  trend={yearData.nav.current_total - yearData.nav.prior_total}
                   subtitle={`${(((yearData.nav.current_total - yearData.nav.prior_total) / (yearData.nav.prior_total || 1)) * 100).toFixed(2)}%`}
                 />
                 <KpiCard
@@ -230,6 +243,7 @@ export function CombinedOverview({
                   valueClass={pnlColor(
                     yearData.change_in_nav.deposits_withdrawals,
                   )}
+                  trend={yearData.change_in_nav.deposits_withdrawals}
                 />
                 <KpiCard
                   title="Unrealized P&L"
@@ -241,6 +255,10 @@ export function CombinedOverview({
                     pnlData?.find((d) => d.year === selectedYear)?.unrealized ??
                       0,
                   )}
+                  trend={
+                    pnlData?.find((d) => d.year === selectedYear)?.unrealized ??
+                    0
+                  }
                   subtitle="Open positions"
                 />
               </div>

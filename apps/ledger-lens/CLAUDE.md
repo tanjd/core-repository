@@ -17,3 +17,29 @@ Dockerized (GHCR) and versioned independently via `nx release` (`release.project
 `nx.json`) — its first-release bootstrap (paired with `apps/ledger-lens-backend`, both pinned to
 the version already live on Docker Hub under the standalone repo for continuity) has already run;
 every push to `main` versions it automatically now, same as every other `release.projects` entry.
+
+Pages added alongside the backend's lot/risk work: `/tax` ("P&L & Tax": FIFO realized gains, dividend
+withholding, and the IBKR statement P&L tabs that used to be `/performance`, which now redirects) and `/risk` (concentration, currency/broker exposure, cash drag). The proxy route
+forwards `LEDGER_API_TOKEN` (if set) as a bearer token server-side. E2E coverage lives in
+`apps/ledger-lens-e2e`.
+
+## UX conventions (added in the UI/UX pass)
+
+- **Broker filter lives in the URL** (`?broker=ibkr`), via `BrokerContext` (needs the `<Suspense>`
+  in `app/layout.tsx` because of `useSearchParams`). Build in-app links with `withBroker(href)`;
+  last choice is restored from localStorage. Nav is one grouped list (`components/layout/
+  nav-config.ts`); a page's `brokers` field says whose exports can feed it, and `PageGuard`
+  explains instead of rendering an empty page.
+- **Provenance**: `<Provenance kind>` / `KpiCard provenance` mark a figure `reported`, `computed`
+  or `estimated`. Moomoo is in `ESTIMATED_BROKERS`; never sum Moomoo into an IBKR figure silently.
+- **Don't compare unlike years**: a year-over-year delta is only valid when the same brokers
+  cover both years (see `HeadlineRow`'s `sameCoverage`), and IBKR-only metrics (return, income,
+  cash) show "—" for a year with no IBKR statement.
+- **Tables** use `components/ui/data-table.tsx` (search, sort, sticky header, CSV, phone cards).
+  Cells that show money should use right-aligned columns (they get `font-mono`, which the
+  privacy blur targets) or `data-val`.
+- **Gain/loss** is never colour-only: use `<Trend>` / `KpiCard trend` (▲/▼). Costs (withholding,
+  commissions) are amber, not red.
+- Charts share `lib/chart-colors.ts`; time-series charts get `RangeButtons` + `ChartTable`
+  (`components/shared/ChartTools.tsx`). Allocation is sorted bars, not pies.
+- Shortcuts: Cmd/Ctrl-K palette, Shift+P privacy. Theme via `next-themes` (system by default).

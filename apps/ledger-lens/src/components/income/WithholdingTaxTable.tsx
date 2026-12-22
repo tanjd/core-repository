@@ -1,55 +1,59 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+"use client";
+
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { SymbolLink } from "@/components/shared/SymbolLink";
 import type { WithholdingTaxItem } from "@/lib/types";
-import { fmtUsd, fmtDate } from "@/lib/formatters";
+import { fmtCurrency, fmtDate } from "@/lib/formatters";
 
-interface Props {
+export function WithholdingTaxTable({
+  items,
+}: {
   items: WithholdingTaxItem[];
-}
-
-export function WithholdingTaxTable({ items }: Props) {
-  if (items.length === 0) {
-    return (
-      <p className="py-4 text-sm text-muted-foreground">
-        No withholding tax recorded.
-      </p>
-    );
-  }
-
+}) {
+  const columns: Column<WithholdingTaxItem>[] = [
+    {
+      id: "date",
+      header: "Date",
+      value: (t) => t.tax_date,
+      cell: (t) => (
+        <span className="text-muted-foreground">{fmtDate(t.tax_date)}</span>
+      ),
+    },
+    {
+      id: "symbol",
+      header: "Symbol",
+      value: (t) => t.symbol,
+      cell: (t) => <SymbolLink symbol={t.symbol} />,
+    },
+    {
+      id: "currency",
+      header: "Currency",
+      value: (t) => t.currency,
+      cell: (t) => <span className="text-muted-foreground">{t.currency}</span>,
+    },
+    // A cost, not a loss — amber rather than the red reserved for losses.
+    {
+      id: "amount",
+      header: "Amount",
+      align: "right",
+      value: (t) => t.amount,
+      cell: (t) => (
+        <span className="text-amber-600 dark:text-amber-400">
+          {fmtCurrency(t.amount, t.currency)}
+        </span>
+      ),
+    },
+  ];
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Symbol</TableHead>
-            <TableHead>Currency</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((t, i) => (
-            <TableRow key={i}>
-              <TableCell className="text-muted-foreground">
-                {fmtDate(t.tax_date)}
-              </TableCell>
-              <TableCell className="font-medium">{t.symbol}</TableCell>
-              <TableCell className="text-muted-foreground">
-                {t.currency}
-              </TableCell>
-              <TableCell className="text-right font-mono text-red-500">
-                {fmtUsd(t.amount)}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      label="Withholding tax"
+      rows={items}
+      columns={columns}
+      rowKey={(_, i) => String(i)}
+      searchText={(t) => t.symbol}
+      defaultSort={{ id: "date", dir: "desc" }}
+      csvName="withholding-tax"
+      emptyMessage="No withholding tax recorded."
+    />
   );
 }

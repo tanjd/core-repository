@@ -29,9 +29,34 @@ export function fmtSgd(value: number): string {
   return sgdFormatter.format(value);
 }
 
+const currencyFormatters = new Map<string, Intl.NumberFormat>();
+
+/** Format in any ISO currency (cached Intl formatters); unknown codes fall back to "1,234.50 XYZ". */
 export function fmtCurrency(value: number, currency: string): string {
+  if (currency === "USD") return fmtUsd(value);
   if (currency === "SGD") return fmtSgd(value);
-  return fmtUsd(value);
+  let f = currencyFormatters.get(currency);
+  if (!f) {
+    try {
+      f = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    } catch {
+      return `${value.toFixed(2)} ${currency}`;
+    }
+    currencyFormatters.set(currency, f);
+  }
+  return f.format(value);
+}
+
+/** "▲" / "▼" / "" — a non-colour cue for gain/loss, so meaning survives colour blindness. */
+export function trendArrow(value: number): string {
+  if (value > 0) return "▲";
+  if (value < 0) return "▼";
+  return "";
 }
 
 export function fmtCompact(value: number): string {

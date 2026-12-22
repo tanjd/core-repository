@@ -1,17 +1,12 @@
 "use client";
 
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { DataTable, type Column } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
+import { Provenance, brokerProvenance } from "@/components/shared/Provenance";
+import { SymbolLink } from "@/components/shared/SymbolLink";
+import { Trend } from "@/components/shared/Trend";
 import type { TradeItem } from "@/lib/types";
-import { fmtUsd, fmtDate, pnlColor } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
+import { fmtCurrency, fmtDate } from "@/lib/formatters";
 
 const CODE_LABELS: Record<string, string> = {
   O: "Open",
@@ -22,118 +17,142 @@ const CODE_LABELS: Record<string, string> = {
   Ca: "Cancel",
 };
 
-const BROKER_LABELS: Record<string, string> = {
-  ibkr: "IBKR",
-  moomoo: "Moomoo",
-};
-
 interface Props {
   trades: TradeItem[];
   currencyLabel?: string;
 }
 
 export function TradesTable({ trades, currencyLabel }: Props) {
-  const sorted = [...trades].sort((a, b) =>
-    b.trade_date.localeCompare(a.trade_date),
-  );
-  const multibroker = new Set(sorted.map((t) => t.broker)).size > 1;
-  if (sorted.length === 0) {
-    return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        No trades found.
-      </p>
-    );
-  }
+  const multibroker = new Set(trades.map((t) => t.broker)).size > 1;
+
+  const columns: Column<TradeItem>[] = [
+    {
+      id: "date",
+      header: "Date",
+      value: (t) => t.trade_date,
+      cell: (t) => (
+        <span className="whitespace-nowrap text-muted-foreground">
+          {fmtDate(t.trade_date)}
+        </span>
+      ),
+    },
+    {
+      id: "symbol",
+      header: "Symbol",
+      value: (t) => t.symbol,
+      cell: (t) => <SymbolLink symbol={t.symbol} />,
+    },
+    {
+      id: "side",
+      header: "Side",
+      value: (t) => t.direction,
+      cell: (t) => (
+        <Badge variant="outline" className="text-xs">
+          {t.direction === "buy" ? "Buy" : "Sell"}
+        </Badge>
+      ),
+    },
+    ...(multibroker
+      ? [
+          {
+            id: "broker",
+            header: "Source",
+            value: (t: TradeItem) => t.broker,
+            cell: (t: TradeItem) => (
+              <Provenance kind={brokerProvenance(t.broker)} />
+            ),
+          },
+        ]
+      : []),
+    ...(currencyLabel
+      ? [
+          {
+            id: "currency",
+            header: "Currency",
+            value: (t: TradeItem) => t.currency,
+            cell: (t: TradeItem) => t.currency,
+          },
+        ]
+      : []),
+    {
+      id: "qty",
+      header: "Qty",
+      align: "right",
+      value: (t) => Math.abs(t.quantity),
+      cell: (t) =>
+        `${t.direction === "buy" ? "+" : "−"}${Math.abs(t.quantity)}`,
+    },
+    {
+      id: "price",
+      header: "Price",
+      align: "right",
+      value: (t) => t.trade_price,
+      cell: (t) => fmtCurrency(t.trade_price, t.currency),
+    },
+    {
+      id: "proceeds",
+      header: "Proceeds",
+      align: "right",
+      value: (t) => t.proceeds,
+      cell: (t) => fmtCurrency(t.proceeds, t.currency),
+    },
+    {
+      id: "commission",
+      header: "Commission",
+      align: "right",
+      value: (t) => t.commission,
+      cell: (t) => (
+        <span className="text-muted-foreground">
+          {fmtCurrency(t.commission, t.currency)}
+        </span>
+      ),
+    },
+    {
+      id: "pnl",
+      header: "Realized P&L",
+      align: "right",
+      value: (t) => t.realized_pnl,
+      cell: (t) =>
+        t.broker === "moomoo" ? (
+          <span
+            className="text-muted-foreground"
+            title="Moomoo exports carry no realized P&L"
+          >
+            —
+          </span>
+        ) : (
+          <Trend value={t.realized_pnl}>
+            {fmtCurrency(t.realized_pnl, t.currency)}
+          </Trend>
+        ),
+    },
+    {
+      id: "codes",
+      header: "Codes",
+      value: (t) => t.codes.join(" "),
+      cell: (t) => (
+        <span className="flex flex-wrap gap-1">
+          {t.codes.map((c) => (
+            <Badge key={c} variant="secondary" className="px-1 py-0 text-xs">
+              {CODE_LABELS[c] ?? c}
+            </Badge>
+          ))}
+        </span>
+      ),
+    },
+  ];
 
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Symbol</TableHead>
-            <TableHead>Side</TableHead>
-            {multibroker && <TableHead>Broker</TableHead>}
-            {currencyLabel && <TableHead>Currency</TableHead>}
-            <TableHead className="text-right">Qty</TableHead>
-            <TableHead className="text-right">Price</TableHead>
-            <TableHead className="text-right">Proceeds</TableHead>
-            <TableHead className="text-right">Commission</TableHead>
-            <TableHead className="text-right">Realized P&L</TableHead>
-            <TableHead>Codes</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {sorted.map((t) => (
-            <TableRow key={t.id}>
-              <TableCell className="whitespace-nowrap text-muted-foreground">
-                {fmtDate(t.trade_date)}
-              </TableCell>
-              <TableCell className="font-medium">{t.symbol}</TableCell>
-              <TableCell>
-                <Badge
-                  variant="outline"
-                  className={
-                    t.direction === "buy"
-                      ? "border-green-600 text-green-600 dark:border-green-400 dark:text-green-400 text-xs"
-                      : "border-red-500 text-red-500 dark:border-red-400 dark:text-red-400 text-xs"
-                  }
-                >
-                  {t.direction === "buy" ? "Buy" : "Sell"}
-                </Badge>
-              </TableCell>
-              {multibroker && (
-                <TableCell>
-                  <Badge variant="outline" className="text-xs">
-                    {BROKER_LABELS[t.broker] ?? t.broker}
-                  </Badge>
-                </TableCell>
-              )}
-              {currencyLabel && (
-                <TableCell className="text-muted-foreground">
-                  {t.currency}
-                </TableCell>
-              )}
-              <TableCell
-                className={cn(
-                  "text-right font-mono",
-                  t.direction === "buy" ? "text-green-600" : "text-red-500",
-                )}
-              >
-                {t.direction === "buy" ? "+" : ""}
-                {t.quantity}
-              </TableCell>
-              <TableCell className="text-right font-mono">
-                {fmtUsd(t.trade_price)}
-              </TableCell>
-              <TableCell className="text-right font-mono">
-                {fmtUsd(t.proceeds)}
-              </TableCell>
-              <TableCell className="text-right font-mono text-muted-foreground">
-                {fmtUsd(t.commission)}
-              </TableCell>
-              <TableCell
-                className={cn("text-right font-mono", pnlColor(t.realized_pnl))}
-              >
-                {fmtUsd(t.realized_pnl)}
-              </TableCell>
-              <TableCell>
-                <div className="flex flex-wrap gap-1">
-                  {t.codes.map((c) => (
-                    <Badge
-                      key={c}
-                      variant="secondary"
-                      className="text-xs px-1 py-0"
-                    >
-                      {CODE_LABELS[c] ?? c}
-                    </Badge>
-                  ))}
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      label="Trades"
+      rows={trades}
+      columns={columns}
+      rowKey={(t) => String(t.id)}
+      searchText={(t) => `${t.symbol} ${t.direction} ${t.broker}`}
+      searchPlaceholder="Search symbol…"
+      defaultSort={{ id: "date", dir: "desc" }}
+      csvName="trades"
+      emptyMessage="No trades found."
+    />
   );
 }

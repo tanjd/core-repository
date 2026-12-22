@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
+import { Suspense } from "react";
+import { ThemeProvider } from "next-themes";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { YearProvider } from "@/context/YearContext";
@@ -9,6 +11,8 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
 import { PrivacyWrapper } from "@/components/layout/PrivacyWrapper";
 import { MobileSidebar } from "@/components/layout/MobileSidebar";
+import { PageGuard } from "@/components/layout/PageGuard";
+import { YtdBanner } from "@/components/layout/YtdBanner";
 import { MobileNavProvider } from "@/context/MobileNavContext";
 
 const geist = Geist({
@@ -29,27 +33,32 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geist.variable} font-sans antialiased`}>
-        <YearProvider>
-          <BrokerProvider>
-            <PrivacyProvider>
-              <MobileNavProvider>
-                <div className="flex h-screen overflow-hidden">
-                  <MobileSidebar />
-                  <Sidebar />
-                  <div className="flex flex-1 flex-col overflow-hidden">
-                    <TopBar />
-                    <PrivacyWrapper>
-                      <main className="flex-1 overflow-y-auto p-3 md:p-6">
-                        {children}
-                      </main>
-                    </PrivacyWrapper>
-                  </div>
-                </div>
-                <Toaster richColors position="bottom-right" />
-              </MobileNavProvider>
-            </PrivacyProvider>
-          </BrokerProvider>
-        </YearProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <YearProvider>
+            <Suspense>
+              <BrokerProvider>
+                <PrivacyProvider>
+                  <MobileNavProvider>
+                    <div className="flex h-screen overflow-hidden">
+                      <MobileSidebar />
+                      <Sidebar />
+                      <div className="flex flex-1 flex-col overflow-hidden">
+                        <TopBar />
+                        <PrivacyWrapper>
+                          <main className="flex-1 overflow-y-auto p-3 md:p-6">
+                            <YtdBanner />
+                            <PageGuard>{children}</PageGuard>
+                          </main>
+                        </PrivacyWrapper>
+                      </div>
+                    </div>
+                    <Toaster richColors position="bottom-right" />
+                  </MobileNavProvider>
+                </PrivacyProvider>
+              </BrokerProvider>
+            </Suspense>
+          </YearProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

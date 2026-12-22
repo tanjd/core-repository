@@ -167,6 +167,7 @@ export function UploadDialog() {
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<FileEntry[]>([]);
   const [importing, setImporting] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const { refreshYears } = useYear();
 
@@ -193,10 +194,13 @@ export function UploadDialog() {
     [reset],
   );
 
-  const handleFileChange = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const files = Array.from(e.target.files ?? []);
-      if (files.length === 0) return;
+  const processFiles = useCallback(
+    async (all: File[]) => {
+      const files = all.filter((f) => f.name.toLowerCase().endsWith(".csv"));
+      if (files.length === 0) {
+        toast.error("Only .csv files can be imported");
+        return;
+      }
 
       setEntries(files.map((file) => ({ file, status: "previewing" })));
 
@@ -215,6 +219,21 @@ export function UploadDialog() {
       );
     },
     [updateEntry],
+  );
+
+  const handleFileChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) =>
+      processFiles(Array.from(e.target.files ?? [])),
+    [processFiles],
+  );
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragging(false);
+      if (!importing) void processFiles(Array.from(e.dataTransfer.files));
+    },
+    [processFiles, importing],
   );
 
   const handleImport = useCallback(async () => {
@@ -262,9 +281,14 @@ export function UploadDialog() {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className="gap-1.5">
+        <Button
+          size="sm"
+          variant="outline"
+          className="gap-1.5"
+          aria-label="Import CSV"
+        >
           <Upload className="h-3.5 w-3.5" />
-          Import CSV
+          <span className="hidden sm:inline">Import CSV</span>
         </Button>
       </DialogTrigger>
 
@@ -282,11 +306,17 @@ export function UploadDialog() {
         <div className="space-y-3 py-2">
           {/* File picker */}
           <label
-            className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors hover:border-primary ${importing ? "pointer-events-none opacity-50" : ""}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={handleDrop}
+            className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-4 transition-colors hover:border-primary ${dragging ? "border-primary bg-primary/5" : ""} ${importing ? "pointer-events-none opacity-50" : ""}`}
           >
             <Upload className="h-6 w-6 text-muted-foreground" />
             <span className="text-sm font-medium">
-              Click to select CSV files
+              Drop CSV files here, or click to select
             </span>
             <span className="text-xs text-muted-foreground">
               IBKR · Moomoo trade history · Moomoo positions
@@ -301,6 +331,32 @@ export function UploadDialog() {
               disabled={importing}
             />
           </label>
+
+          <details className="rounded-md border px-3 py-2 text-xs text-muted-foreground">
+            <summary className="cursor-pointer font-medium text-foreground">
+              Where do I get these files?
+            </summary>
+            <ul className="mt-2 list-disc space-y-1 pl-4">
+              <li>
+                <span className="font-medium text-foreground">IBKR:</span>{" "}
+                Performance &amp; Reports → Statements → Activity, choose the
+                period, format CSV. Keep the downloaded name, e.g.{" "}
+                <code>U11111111_2025_2025.csv</code>.
+              </li>
+              <li>
+                <span className="font-medium text-foreground">Moomoo:</span>{" "}
+                export your order history and your positions as CSV. Keep the
+                names <code>History-Margin Account(…)…</code> and{" "}
+                <code>Positions-Margin Account(…)…</code>. Moomoo exports are
+                approximate, so figures from them are labelled
+                &ldquo;estimated&rdquo;.
+              </li>
+              <li>
+                Files are matched by name. Importing a year again replaces it —
+                nothing is duplicated.
+              </li>
+            </ul>
+          </details>
 
           {/* File list */}
           {entries.length > 0 && (

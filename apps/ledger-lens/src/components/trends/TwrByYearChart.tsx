@@ -12,6 +12,12 @@ import {
   YAxis,
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  ChartTable,
+  RangeButtons,
+  useYearRange,
+} from "@/components/shared/ChartTools";
+import { NEGATIVE, POSITIVE } from "@/lib/chart-colors";
 import type { NavTimeseriesItem } from "@/lib/types";
 
 interface Props {
@@ -19,17 +25,19 @@ interface Props {
 }
 
 export function TwrByYearChart({ data }: Props) {
-  const chartData = data.map((d) => ({
+  const { range, setRange, visible, enabled } = useYearRange(data);
+  const chartData = visible.map((d) => ({
     year: d.year.toString(),
     TWR: parseFloat(d.twr_pct.toFixed(2)),
   }));
 
   return (
     <Card>
-      <CardHeader className="pb-1">
+      <CardHeader className="flex flex-row items-center justify-between pb-1">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           Time-Weighted Return by Year
         </CardTitle>
+        {enabled && <RangeButtons range={range} onChange={setRange} />}
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={220}>
@@ -48,7 +56,7 @@ export function TwrByYearChart({ data }: Props) {
             />
             <Bar dataKey="TWR" radius={[4, 4, 0, 0]}>
               {chartData.map((d, i) => (
-                <Cell key={i} fill={d.TWR >= 0 ? "#22c55e" : "#ef4444"} />
+                <Cell key={i} fill={d.TWR >= 0 ? POSITIVE : NEGATIVE} />
               ))}
               <LabelList
                 dataKey="TWR"
@@ -62,6 +70,14 @@ export function TwrByYearChart({ data }: Props) {
             </Bar>
           </BarChart>
         </ResponsiveContainer>
+        <ChartTable
+          caption="Time-weighted return by year"
+          columns={["Year", "TWR"]}
+          rows={chartData.map((d) => [
+            d.year,
+            `${d.TWR >= 0 ? "+" : ""}${d.TWR}%`,
+          ])}
+        />
       </CardContent>
     </Card>
   );

@@ -1,68 +1,80 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+"use client";
+
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { Trend } from "@/components/shared/Trend";
 import type { DepositItem } from "@/lib/types";
-import { fmtCurrency, fmtDate, pnlColor } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
+import { fmtCurrency, fmtDate } from "@/lib/formatters";
 
-interface Props {
-  deposits: DepositItem[];
-}
-
-interface RowData {
+interface Row {
   d: DepositItem;
   runningTotal: number;
 }
 
-function buildRows(deposits: DepositItem[]): RowData[] {
-  return deposits.reduce<RowData[]>((acc, d) => {
-    const prev = acc.length > 0 ? acc[acc.length - 1]!.runningTotal : 0;
-    return [...acc, { d, runningTotal: prev + d.amount }];
-  }, []);
+function buildRows(deposits: DepositItem[]): Row[] {
+  let running = 0;
+  return deposits.map((d) => {
+    running += d.amount;
+    return { d, runningTotal: running };
+  });
 }
 
-export function DepositsTable({ deposits }: Props) {
-  const rows = buildRows(deposits);
+const COLUMNS: Column<Row>[] = [
+  {
+    id: "date",
+    header: "Date",
+    value: (r) => r.d.settle_date,
+    cell: (r) => (
+      <span className="text-muted-foreground">{fmtDate(r.d.settle_date)}</span>
+    ),
+  },
+  {
+    id: "currency",
+    header: "Currency",
+    value: (r) => r.d.currency,
+    cell: (r) => r.d.currency,
+  },
+  {
+    id: "description",
+    header: "Description",
+    value: (r) => r.d.description,
+    cell: (r) => (
+      <span className="text-muted-foreground">{r.d.description}</span>
+    ),
+  },
+  {
+    id: "amount",
+    header: "Amount",
+    align: "right",
+    value: (r) => r.d.amount,
+    cell: (r) => (
+      <Trend value={r.d.amount}>{fmtCurrency(r.d.amount, r.d.currency)}</Trend>
+    ),
+  },
+  {
+    id: "running",
+    header: "Running Total",
+    align: "right",
+    value: (r) => r.runningTotal,
+    cell: (r) => (
+      <span className="text-muted-foreground">
+        {fmtCurrency(r.runningTotal, r.d.currency)}
+      </span>
+    ),
+  },
+];
 
+export function DepositsTable({ deposits }: { deposits: DepositItem[] }) {
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Currency</TableHead>
-            <TableHead>Description</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-            <TableHead className="text-right">Running Total</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {rows.map(({ d, runningTotal }, i) => (
-            <TableRow key={i}>
-              <TableCell className="text-muted-foreground">
-                {fmtDate(d.settle_date)}
-              </TableCell>
-              <TableCell>{d.currency}</TableCell>
-              <TableCell className="max-w-[200px] truncate text-muted-foreground">
-                {d.description}
-              </TableCell>
-              <TableCell
-                className={cn("text-right font-mono", pnlColor(d.amount))}
-              >
-                {fmtCurrency(d.amount, d.currency)}
-              </TableCell>
-              <TableCell className="text-right font-mono text-muted-foreground">
-                {fmtCurrency(runningTotal, d.currency)}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      label="Deposits and withdrawals"
+      rows={buildRows(deposits)}
+      columns={COLUMNS}
+      rowKey={(_, i) => String(i)}
+      searchText={(r) => r.d.description}
+      searchPlaceholder="Search description…"
+      defaultSort={{ id: "date", dir: "desc" }}
+      csvName="deposits"
+      emptyMessage="No deposits or withdrawals."
+    />
   );
 }

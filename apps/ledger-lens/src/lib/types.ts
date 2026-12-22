@@ -386,3 +386,147 @@ export interface BrokerInfo {
   years: number[];
   latest_period_end: string | null; // ISO date e.g. "2025-12-31"
 }
+
+// ---------------------------------------------------------------------------
+// Realized P&L (FIFO lots), withholding tax, risk
+// ---------------------------------------------------------------------------
+
+export interface RealizedLotItem {
+  broker: string;
+  symbol: string;
+  currency: string;
+  open_date: string;
+  close_date: string;
+  quantity: number;
+  cost: number;
+  proceeds: number;
+  gain: number;
+  holding_days: number;
+  term: "short" | "long";
+}
+
+export interface RealizedSymbolItem {
+  broker: string;
+  symbol: string;
+  currency: string;
+  quantity: number;
+  cost: number;
+  proceeds: number;
+  gain: number;
+  short_term_gain: number;
+  long_term_gain: number;
+  broker_reported: number | null;
+}
+
+export interface RealizedSummary {
+  broker: string;
+  currency: string;
+  proceeds: number;
+  cost: number;
+  gain: number;
+  short_term_gain: number;
+  long_term_gain: number;
+  winners: number;
+  losers: number;
+  win_rate_pct: number;
+}
+
+export interface RealizedYearItem {
+  year: number;
+  broker: string;
+  currency: string;
+  gain: number;
+}
+
+export interface RealizedResponse {
+  year: number | null;
+  years: number[];
+  summaries: RealizedSummary[];
+  by_year: RealizedYearItem[];
+  by_symbol: RealizedSymbolItem[];
+  lots: RealizedLotItem[];
+  warnings: string[];
+}
+
+export interface WithholdingSymbolItem {
+  symbol: string;
+  currency: string;
+  gross_dividends: number;
+  tax_withheld: number;
+  effective_rate_pct: number;
+  excess_over_15pct: number;
+}
+
+export interface WithholdingSummary {
+  currency: string;
+  gross_dividends: number;
+  tax_withheld: number;
+  effective_rate_pct: number;
+  excess_over_15pct: number;
+}
+
+export interface WithholdingResponse {
+  year: number | null;
+  summaries: WithholdingSummary[];
+  by_symbol: WithholdingSymbolItem[];
+}
+
+export interface RiskPosition {
+  symbol: string;
+  broker_count: number;
+  value: number;
+  weight_pct: number;
+}
+
+export interface ExposureItem {
+  label: string;
+  value: number;
+  weight_pct: number;
+}
+
+export interface RiskResponse {
+  year: number;
+  position_count: number;
+  total_value: number;
+  top1_pct: number;
+  top5_pct: number;
+  top10_pct: number;
+  hhi: number;
+  effective_positions: number;
+  largest: RiskPosition[];
+  currency_exposure: ExposureItem[];
+  broker_exposure: ExposureItem[];
+  cash_value: number;
+  nav_total: number;
+  cash_pct: number | null;
+  mixed_currency: boolean;
+}
+
+export interface ReingestResponse {
+  processed: string[];
+  failed: Record<string, string>;
+}
+
+// ---------------------------------------------------------------------------
+// Per-symbol drill-down
+// ---------------------------------------------------------------------------
+
+export interface SymbolPositionItem {
+  year: number;
+  broker: string;
+  currency: string;
+  quantity: number;
+  cost_basis: number;
+  current_value: number;
+  unrealized_pnl: number;
+}
+
+export interface SymbolDetail {
+  symbol: string;
+  description: string;
+  positions: SymbolPositionItem[];
+  trades: TradeItem[];
+  dividends: DividendItem[];
+  withholding_total: number;
+  lots: RealizedLotItem[];
+}
