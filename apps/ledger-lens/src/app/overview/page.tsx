@@ -15,7 +15,8 @@ import {
 import { MoomooOverview } from "@/components/overview/MoomooOverview";
 import { CombinedOverview } from "@/components/overview/CombinedOverview";
 import { ApiErrorState } from "@/components/layout/ApiErrorState";
-import { UploadDialog } from "@/components/layout/UploadDialog";
+import { Provenance } from "@/components/shared/Provenance";
+import { FirstRun } from "@/components/overview/FirstRun";
 
 export default function OverviewPage() {
   const { selectedYear, setSelectedYear } = useYear();
@@ -81,12 +82,7 @@ export default function OverviewPage() {
 
   // Empty state
   if (!hasData && !timeseriesLoading) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-        <p className="text-muted-foreground">No data imported yet.</p>
-        <UploadDialog />
-      </div>
-    );
+    return <FirstRun />;
   }
 
   // ── Moomoo-specific overview ──────────────────────────────────────────────
@@ -102,8 +98,10 @@ export default function OverviewPage() {
               </span>
             )}
           </h1>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Holdings-based snapshot · change year using selector above
+          <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
+            <Provenance kind="estimated" />
+            Holdings-based snapshot from approximate Moomoo exports · change
+            year using selector above
           </p>
         </div>
         <MoomooOverview year={selectedYear} impliedRate={impliedRate} />

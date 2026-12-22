@@ -1,6 +1,8 @@
 "use client";
 
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { AlertCircle, CheckCircle2, Download, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -12,7 +14,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { fmtUsd, fmtPct } from "@/lib/formatters";
-import { useUploadHistory } from "@/hooks/useStatement";
+import { revalidateAll, useUploadHistory } from "@/hooks/useStatement";
+import { BACKUP_URL, reingestAll } from "@/lib/api";
 import { ApiErrorState } from "@/components/layout/ApiErrorState";
 import type { UploadLogItem } from "@/lib/types";
 
@@ -40,6 +43,51 @@ function formatUploadedAt(isoStr: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function MaintenanceBar() {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  async function onReingest() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const r = await reingestAll();
+      const failed = Object.keys(r.failed).length;
+      setMessage(
+        `Re-ingested ${r.processed.length} file(s)` +
+          (failed
+            ? `; ${failed} failed: ${Object.keys(r.failed).join(", ")}`
+            : ""),
+      );
+      revalidateAll();
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "Re-ingest failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button asChild variant="outline" size="sm">
+        <a href={BACKUP_URL} download>
+          <Download className="mr-1 h-4 w-4" />
+          Download DB backup
+        </a>
+      </Button>
+      <Button variant="outline" size="sm" onClick={onReingest} disabled={busy}>
+        <RefreshCw className={`mr-1 h-4 w-4 ${busy ? "animate-spin" : ""}`} />
+        Re-ingest all CSVs
+      </Button>
+      {message && (
+        <span role="status" className="text-sm text-muted-foreground">
+          {message}
+        </span>
+      )}
+    </div>
+  );
 }
 
 export default function HistoryPage() {
@@ -74,6 +122,7 @@ export default function HistoryPage() {
         <p className="text-muted-foreground">
           No uploads yet. Import a CSV to see the history here.
         </p>
+        <MaintenanceBar />
       </div>
     );
   }
@@ -81,6 +130,7 @@ export default function HistoryPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-semibold">Upload History</h1>
+      <MaintenanceBar />
       <div className="rounded-md border">
         <Table>
           <TableHeader>

@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { DataAsTable } from "@/components/shared/ChartTools";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DcaItem } from "@/lib/types";
 
@@ -129,6 +130,16 @@ export function MonthlyDepositsChart({ data }: Props) {
             ))}
           </BarChart>
         </ResponsiveContainer>
+        <DataAsTable
+          caption="Monthly deposits"
+          data={points.map((p) => ({
+            Month: String(p.label),
+            ...Object.fromEntries(
+              seriesKeys.map((k) => [k.key, p[k.key] as number]),
+            ),
+          }))}
+          format={fmtAmount}
+        />
       </CardContent>
     </Card>
   );

@@ -405,3 +405,152 @@ class UploadLogItem(BaseModel):
     source: str
     status: str
     error_msg: str | None
+
+
+# ---------------------------------------------------------------------------
+# Realized P&L (FIFO lots) + withholding tax report
+# ---------------------------------------------------------------------------
+
+
+class RealizedLotItem(_Base):
+    broker: str
+    symbol: str
+    currency: str
+    open_date: date
+    close_date: date
+    quantity: float
+    cost: float
+    proceeds: float
+    gain: float
+    holding_days: int
+    term: str  # "short" | "long"
+
+
+class RealizedSymbolItem(_Base):
+    broker: str
+    symbol: str
+    currency: str
+    quantity: float
+    cost: float
+    proceeds: float
+    gain: float
+    short_term_gain: float
+    long_term_gain: float
+    # Sum of the broker's own Realized P/L for the same sells; None when no broker reports it
+    # (moomoo exports have no realized figure).
+    broker_reported: float | None = None
+
+
+class RealizedSummary(_Base):
+    broker: str
+    currency: str
+    proceeds: float
+    cost: float
+    gain: float
+    short_term_gain: float
+    long_term_gain: float
+    winners: int
+    losers: int
+    win_rate_pct: float
+
+
+class RealizedYearItem(_Base):
+    year: int
+    broker: str
+    currency: str
+    gain: float
+
+
+class RealizedResponse(_Base):
+    year: int | None
+    years: list[int]
+    summaries: list[RealizedSummary]
+    by_year: list[RealizedYearItem]
+    by_symbol: list[RealizedSymbolItem]
+    lots: list[RealizedLotItem]
+    warnings: list[str]
+
+
+class WithholdingSymbolItem(_Base):
+    symbol: str
+    currency: str
+    gross_dividends: float
+    tax_withheld: float
+    effective_rate_pct: float
+    # Tax that would not have been withheld had the symbol been taxed at the 15% treaty rate.
+    excess_over_15pct: float
+
+
+class WithholdingSummary(_Base):
+    currency: str
+    gross_dividends: float
+    tax_withheld: float
+    effective_rate_pct: float
+    excess_over_15pct: float
+
+
+class WithholdingResponse(_Base):
+    year: int | None
+    summaries: list[WithholdingSummary]
+    by_symbol: list[WithholdingSymbolItem]
+
+
+# ---------------------------------------------------------------------------
+# Risk / concentration
+# ---------------------------------------------------------------------------
+
+
+class RiskPosition(_Base):
+    symbol: str
+    broker_count: int
+    value: float
+    weight_pct: float
+
+
+class ExposureItem(_Base):
+    label: str
+    value: float
+    weight_pct: float
+
+
+class RiskResponse(_Base):
+    year: int
+    position_count: int
+    total_value: float
+    top1_pct: float
+    top5_pct: float
+    top10_pct: float
+    hhi: float  # 0–10_000 (sum of squared % weights)
+    effective_positions: float  # 1 / sum(w²) — "how many equal-sized positions this behaves like"
+    largest: list[RiskPosition]
+    currency_exposure: list[ExposureItem]
+    broker_exposure: list[ExposureItem]
+    cash_value: float
+    nav_total: float
+    cash_pct: float | None  # None when no statement reports NAV (moomoo-only)
+    mixed_currency: bool
+
+
+# ---------------------------------------------------------------------------
+# Per-symbol drill-down
+# ---------------------------------------------------------------------------
+
+
+class SymbolPositionItem(_Base):
+    year: int
+    broker: str
+    currency: str
+    quantity: float
+    cost_basis: float
+    current_value: float
+    unrealized_pnl: float
+
+
+class SymbolDetail(_Base):
+    symbol: str
+    description: str
+    positions: list[SymbolPositionItem]
+    trades: list[TradeItem]
+    dividends: list[DividendItem]
+    withholding_total: float
+    lots: list[RealizedLotItem]

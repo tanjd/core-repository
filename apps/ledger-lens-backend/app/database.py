@@ -21,14 +21,15 @@ def migrate_schema(eng: Engine) -> None:
     OperationalError that fires when the column already exists.
     """
     new_cols = [
-        "period_start DATE",
-        "period_end DATE",
-        "broker TEXT DEFAULT 'ibkr'",
+        ("statement", "period_start DATE"),
+        ("statement", "period_end DATE"),
+        ("statement", "broker TEXT DEFAULT 'ibkr'"),
+        ("upload_log", "file_hash TEXT"),
     ]
     with eng.connect() as conn:
-        for col_def in new_cols:
+        for table, col_def in new_cols:
             try:
-                _ = conn.execute(text(f"ALTER TABLE statement ADD COLUMN {col_def}"))
+                _ = conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {col_def}"))
                 conn.commit()
             except Exception:
                 pass  # column already present — nothing to do

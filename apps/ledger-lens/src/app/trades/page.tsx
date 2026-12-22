@@ -82,12 +82,14 @@ export default function TradesPage() {
                 value={fmtUsd(allYearsTotalComm)}
                 subtitle={`Across ${commTimeseries.length} year${commTimeseries.length !== 1 ? "s" : ""}`}
                 valueClass={pnlColor(-1)}
+                trend={-1}
               />
               <KpiCard
                 title="Average Annual Commission"
                 value={fmtUsd(allYearsTotalComm / commTimeseries.length)}
                 subtitle="Per year"
                 valueClass={pnlColor(-1)}
+                trend={-1}
               />
             </div>
             <CommissionChart data={commTimeseries} />
@@ -116,18 +118,21 @@ export default function TradesPage() {
               value={fmtUsd(Math.abs(totalComm))}
               subtitle={`${visibleStocks.length + visibleForex.length} trades`}
               valueClass={pnlColor(-1)}
+              trend={-1}
             />
             <KpiCard
               title="Stock Commissions"
               value={fmtUsd(Math.abs(stockComm))}
               subtitle={`${visibleStocks.length} stock trades`}
               valueClass={pnlColor(-1)}
+              trend={-1}
             />
             <KpiCard
               title="Forex Commissions"
               value={fmtUsd(Math.abs(forexComm))}
               subtitle={`${visibleForex.length} forex trades`}
               valueClass={pnlColor(-1)}
+              trend={-1}
             />
           </div>
         ) : null}

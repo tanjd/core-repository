@@ -258,3 +258,6 @@ class UploadLog(SQLModel, table=True):
     source: str = "upload"  # "upload" | "watcher"
     status: str = "success"  # "success" | "error"
     error_msg: str | None = None
+    # SHA-256 of the CSV that was ingested; lets the watcher skip bytes it has already ingested
+    # (e.g. the file an upload just saved). None for rows logged before this column existed.
+    file_hash: str | None = None

@@ -6,15 +6,10 @@ import { useHoldings } from "@/hooks/useStatement";
 import { HoldingsTable } from "@/components/holdings/HoldingsTable";
 import { PortfolioAllocationChart } from "@/components/holdings/PortfolioAllocationChart";
 import { UnrealizedPnlChart } from "@/components/holdings/UnrealizedPnlChart";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiErrorState } from "@/components/layout/ApiErrorState";
+import { Provenance } from "@/components/shared/Provenance";
 import type { PositionItem } from "@/lib/types";
-
-const BROKER_LABELS: Record<string, string> = {
-  ibkr: "IBKR",
-  moomoo: "Moomoo",
-};
 
 function mergePositions(positions: PositionItem[]): PositionItem[] {
   const map = new Map<string, PositionItem>();
@@ -61,85 +56,38 @@ export default function HoldingsPage() {
       <p className="text-muted-foreground">Select a year to view holdings.</p>
     );
   }
-
-  if (error) {
-    return <ApiErrorState error={error} />;
-  }
-
-  if (isLoading || !data) {
+  if (error) return <ApiErrorState error={error} />;
+  if (isLoading || !data)
     return <Skeleton className="h-64 w-full rounded-lg" />;
-  }
 
-  if (data.positions.length === 0) {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-xl font-semibold">Holdings — {selectedYear}</h1>
-        <p className="text-muted-foreground">
-          No open positions for this year.
-        </p>
-      </div>
-    );
-  }
+  const inScope = selectedBroker
+    ? data.positions.filter((p) => p.broker === selectedBroker)
+    : data.positions;
+  const brokers = [...new Set(inScope.map((p) => p.broker))];
+  const blended = !selectedBroker && brokers.length > 1;
+  // Across brokers, the same ticker is merged into one row.
+  const positions = blended ? mergePositions(inScope) : inScope;
 
-  const brokers = [...new Set(data.positions.map((p) => p.broker))];
-  const multibroker = brokers.length > 1;
-
-  // If a broker is selected globally, filter and show directly (no tabs)
-  if (selectedBroker) {
-    const filtered = data.positions.filter((p) => p.broker === selectedBroker);
-    return (
-      <div className="space-y-4">
-        <h1 className="text-xl font-semibold">
-          Holdings — {selectedYear}
-          <span className="ml-2 text-sm font-normal text-muted-foreground">
-            · {BROKER_LABELS[selectedBroker] ?? selectedBroker}
-          </span>
-        </h1>
-        {filtered.length === 0 ? (
-          <p className="text-muted-foreground">
-            No positions for this broker and year.
-          </p>
-        ) : (
-          <PositionView positions={filtered} />
-        )}
-      </div>
-    );
-  }
-
-  // Multi-broker: show tabs
-  if (multibroker) {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-xl font-semibold">Holdings — {selectedYear}</h1>
-        <Tabs defaultValue="combined">
-          <TabsList>
-            <TabsTrigger value="combined">Combined</TabsTrigger>
-            {brokers.map((b) => (
-              <TabsTrigger key={b} value={b}>
-                {BROKER_LABELS[b] ?? b}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          <TabsContent value="combined">
-            <PositionView positions={mergePositions(data.positions)} />
-          </TabsContent>
-          {brokers.map((b) => (
-            <TabsContent key={b} value={b}>
-              <PositionView
-                positions={data.positions.filter((p) => p.broker === b)}
-              />
-            </TabsContent>
-          ))}
-        </Tabs>
-      </div>
-    );
-  }
-
-  // Single broker
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Holdings — {selectedYear}</h1>
-      <PositionView positions={data.positions} />
+      {blended && (
+        <p
+          role="note"
+          className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground"
+        >
+          Same-ticker positions are merged across brokers. Includes Moomoo
+          positions <Provenance kind="estimated" /> — pick a broker above to see
+          them separately.
+        </p>
+      )}
+      {positions.length === 0 ? (
+        <p className="text-muted-foreground">
+          No open positions for this selection.
+        </p>
+      ) : (
+        <PositionView positions={positions} />
+      )}
     </div>
   );
 }

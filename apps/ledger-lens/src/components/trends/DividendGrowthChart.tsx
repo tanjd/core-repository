@@ -10,6 +10,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import {
+  DataAsTable,
+  RangeButtons,
+  useYearRange,
+} from "@/components/shared/ChartTools";
+import { NEGATIVE, POSITIVE, SERIES } from "@/lib/chart-colors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { DividendTimeseriesItem } from "@/lib/types";
 import { fmtUsd } from "@/lib/formatters";
@@ -19,7 +25,8 @@ interface Props {
 }
 
 export function DividendGrowthChart({ data }: Props) {
-  const chartData = data.map((d) => ({
+  const { range, setRange, visible, enabled } = useYearRange(data);
+  const chartData = visible.map((d) => ({
     year: d.year.toString(),
     Gross: d.gross,
     Net: d.net,
@@ -29,10 +36,11 @@ export function DividendGrowthChart({ data }: Props) {
 
   return (
     <Card>
-      <CardHeader className="pb-1">
+      <CardHeader className="flex flex-row items-center justify-between pb-1">
         <CardTitle className="text-sm font-medium text-muted-foreground">
           Annual Dividend Income
         </CardTitle>
+        {enabled && <RangeButtons range={range} onChange={setRange} />}
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={220}>
@@ -50,12 +58,17 @@ export function DividendGrowthChart({ data }: Props) {
               formatter={(v, n) => [fmtUsd(Number(v ?? 0)), String(n ?? "")]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Gross" fill="#22c55e" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="Net" fill="#3b82f6" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="Gross" fill={POSITIVE} radius={[3, 3, 0, 0]} />
+            <Bar dataKey="Net" fill={SERIES.primary} radius={[3, 3, 0, 0]} />
             <Bar dataKey="Withholding" fill="#f59e0b" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="Fees" fill="#ef4444" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="Fees" fill={NEGATIVE} radius={[3, 3, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
+        <DataAsTable
+          caption="Annual dividend income"
+          data={chartData}
+          format={fmtUsd}
+        />
       </CardContent>
     </Card>
   );

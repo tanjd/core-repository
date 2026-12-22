@@ -31,7 +31,14 @@ from app.parser.sections.nav import parse_nav
 from app.parser.sections.positions import parse_positions
 from app.parser.sections.statement import parse_statement_meta
 from app.parser.sections.trades import parse_trades
-from app.services.ingestor import detect_broker, ingest_file, write_upload_log
+from app.services.ingestor import (
+    INGEST_LOCK,
+    IngestCounts,
+    detect_broker,
+    file_digest,
+    ingest_file,
+    write_upload_log,
+)
 
 router = APIRouter()
 
@@ -236,50 +243,16 @@ async def upload_statement(
     dest = dest_dir / name
 
     content = await file.read()
-    dest.write_bytes(content)
 
-    try:
-        statement, counts = ingest_file(str(dest), session)
-    except Exception as exc:
-        write_upload_log(
-            session,
-            filename=name,
-            broker=broker_type,
-            account_id="",
-            account_name="",
-            year=0,
-            period_end=None,
-            nav_current=0.0,
-            twr_pct=0.0,
-            position_count=0,
-            trade_count=0,
-            deposit_count=0,
-            dividend_count=0,
-            source="upload",
-            status="error",
-            error_msg=str(exc),
-        )
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # Hold the lock from saving the file until it is logged: the watcher fires on the saved
+    # file ~1.5s later and, once this is done, sees its hash in the log and skips it.
+    with INGEST_LOCK:
+        dest.write_bytes(content)
+        digest = file_digest(dest)
+        statement, counts = _ingest_and_log(dest, name, broker_type, digest, session)
 
     end_label = (
         statement.period_end.strftime("%B %-d, %Y") if statement.period_end else str(statement.year)
-    )
-    write_upload_log(
-        session,
-        filename=name,
-        broker=statement.broker,
-        account_id=statement.account_id,
-        account_name=statement.account_name,
-        year=statement.year,
-        period_end=statement.period_end,
-        nav_current=statement.nav_current,
-        twr_pct=statement.twr_pct,
-        position_count=counts.position_count,
-        trade_count=counts.trade_count,
-        deposit_count=counts.deposit_count,
-        dividend_count=counts.dividend_count,
-        source="upload",
-        status="success",
     )
     return UploadResponse(
         year=statement.year,
@@ -302,3 +275,52 @@ def get_upload_history(session: Session = Depends(get_session)) -> list[UploadLo
     """Return all upload log entries, newest first."""
     logs = session.exec(select(UploadLog).order_by(col(UploadLog.uploaded_at).desc())).all()
     return [UploadLogItem.model_validate(log, from_attributes=True) for log in logs]
+
+
+def _ingest_and_log(
+    dest: Path, name: str, broker_type: str, digest: str, session: Session
+) -> tuple[Statement, IngestCounts]:
+    """Ingest a saved file and write its UploadLog row; map parse failures to HTTP 422."""
+    try:
+        statement, counts = ingest_file(str(dest), session)
+    except Exception as exc:
+        write_upload_log(
+            session,
+            filename=name,
+            broker=broker_type,
+            account_id="",
+            account_name="",
+            year=0,
+            period_end=None,
+            nav_current=0.0,
+            twr_pct=0.0,
+            position_count=0,
+            trade_count=0,
+            deposit_count=0,
+            dividend_count=0,
+            source="upload",
+            status="error",
+            error_msg=str(exc),
+            file_hash=digest,
+        )
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    write_upload_log(
+        session,
+        filename=name,
+        broker=statement.broker,
+        account_id=statement.account_id,
+        account_name=statement.account_name,
+        year=statement.year,
+        period_end=statement.period_end,
+        nav_current=statement.nav_current,
+        twr_pct=statement.twr_pct,
+        position_count=counts.position_count,
+        trade_count=counts.trade_count,
+        deposit_count=counts.deposit_count,
+        dividend_count=counts.dividend_count,
+        source="upload",
+        status="success",
+        file_hash=digest,
+    )
+    return statement, counts

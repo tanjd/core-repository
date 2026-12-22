@@ -10,6 +10,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { DataAsTable } from "@/components/shared/ChartTools";
+import { SERIES } from "@/lib/chart-colors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { BenchmarkTimeseriesItem } from "@/lib/types";
 
@@ -53,10 +55,23 @@ export function TwrVsBenchmarkChart({ data, symbol }: Props) {
               }
             />
             <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="Portfolio" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-            <Bar dataKey={symbol} fill="#a855f7" radius={[4, 4, 0, 0]} />
+            <Bar
+              dataKey="Portfolio"
+              fill={SERIES.primary}
+              radius={[4, 4, 0, 0]}
+            />
+            <Bar
+              dataKey={symbol}
+              fill={SERIES.secondary}
+              radius={[4, 4, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
+        <DataAsTable
+          caption="Return versus benchmark by year"
+          data={chartData}
+          format={(n) => `${n.toFixed(1)}%`}
+        />
       </CardContent>
     </Card>
   );

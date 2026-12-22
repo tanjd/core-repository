@@ -1,67 +1,71 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+"use client";
+
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { SymbolLink } from "@/components/shared/SymbolLink";
+import { Trend } from "@/components/shared/Trend";
 import type { MtmItem } from "@/lib/types";
-import { fmtUsd, fmtQty, pnlColor } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
+import { fmtQty, fmtUsd } from "@/lib/formatters";
 
-interface Props {
-  items: MtmItem[];
-}
+const COLUMNS: Column<MtmItem>[] = [
+  {
+    id: "symbol",
+    header: "Symbol",
+    value: (m) => m.symbol,
+    cell: (m) => <SymbolLink symbol={m.symbol} />,
+  },
+  {
+    id: "pq",
+    header: "Prior Qty",
+    align: "right",
+    value: (m) => m.prior_qty,
+    cell: (m) => (
+      <span className="text-muted-foreground">{fmtQty(m.prior_qty)}</span>
+    ),
+  },
+  {
+    id: "cq",
+    header: "Current Qty",
+    align: "right",
+    value: (m) => m.current_qty,
+    cell: (m) => fmtQty(m.current_qty),
+  },
+  {
+    id: "pp",
+    header: "Prior Price",
+    align: "right",
+    value: (m) => m.prior_price,
+    cell: (m) => (
+      <span className="text-muted-foreground">{fmtUsd(m.prior_price)}</span>
+    ),
+  },
+  {
+    id: "cp",
+    header: "Current Price",
+    align: "right",
+    value: (m) => m.current_price,
+    cell: (m) => fmtUsd(m.current_price),
+  },
+  {
+    id: "mtm",
+    header: "MTM Total",
+    align: "right",
+    value: (m) => m.mtm_total,
+    cell: (m) => <Trend value={m.mtm_total}>{fmtUsd(m.mtm_total)}</Trend>,
+  },
+];
 
-export function MtmTable({ items }: Props) {
-  if (items.length === 0) {
-    return (
-      <p className="py-4 text-sm text-muted-foreground">No MTM records.</p>
-    );
-  }
-
+export function MtmTable({ items }: { items: MtmItem[] }) {
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Symbol</TableHead>
-            <TableHead className="text-right">Prior Qty</TableHead>
-            <TableHead className="text-right">Current Qty</TableHead>
-            <TableHead className="text-right">Prior Price</TableHead>
-            <TableHead className="text-right">Current Price</TableHead>
-            <TableHead className="text-right">MTM Total</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {items.map((m) => (
-            <TableRow key={m.symbol}>
-              <TableCell className="font-medium">{m.symbol}</TableCell>
-              <TableCell className="text-right font-mono text-muted-foreground">
-                {fmtQty(m.prior_qty)}
-              </TableCell>
-              <TableCell className="text-right font-mono">
-                {fmtQty(m.current_qty)}
-              </TableCell>
-              <TableCell className="text-right font-mono text-muted-foreground">
-                {fmtUsd(m.prior_price)}
-              </TableCell>
-              <TableCell className="text-right font-mono">
-                {fmtUsd(m.current_price)}
-              </TableCell>
-              <TableCell
-                className={cn(
-                  "text-right font-mono font-medium",
-                  pnlColor(m.mtm_total),
-                )}
-              >
-                {fmtUsd(m.mtm_total)}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      label="Mark-to-market"
+      rows={items}
+      columns={COLUMNS}
+      rowKey={(m) => m.symbol}
+      searchText={(m) => m.symbol}
+      searchPlaceholder="Search symbol…"
+      defaultSort={{ id: "mtm", dir: "desc" }}
+      csvName="mark-to-market"
+      emptyMessage="No MTM records."
+    />
   );
 }

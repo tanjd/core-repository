@@ -11,6 +11,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { DataAsTable } from "@/components/shared/ChartTools";
+import { NEGATIVE, POSITIVE } from "@/lib/chart-colors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { PositionItem } from "@/lib/types";
 import { fmtUsd } from "@/lib/formatters";
@@ -74,7 +76,7 @@ export function UnrealizedPnlChart({ positions }: Props) {
               {chartData.map((d, i) => (
                 <Cell
                   key={i}
-                  fill={d["Unrealized P&L"] >= 0 ? "#22c55e" : "#ef4444"}
+                  fill={d["Unrealized P&L"] >= 0 ? POSITIVE : NEGATIVE}
                 />
               ))}
               <LabelList
@@ -89,6 +91,11 @@ export function UnrealizedPnlChart({ positions }: Props) {
             </Bar>
           </BarChart>
         </ResponsiveContainer>
+        <DataAsTable
+          caption="Unrealized P&L by symbol"
+          data={chartData}
+          format={fmtUsd}
+        />
       </CardContent>
     </Card>
   );

@@ -1,111 +1,90 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+"use client";
+
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { SymbolLink } from "@/components/shared/SymbolLink";
+import { Trend } from "@/components/shared/Trend";
 import type { PnlItem, PnlSummary } from "@/lib/types";
-import { fmtUsd, pnlColor } from "@/lib/formatters";
-import { cn } from "@/lib/utils";
+import { fmtUsd } from "@/lib/formatters";
 
 interface Props {
   records: PnlItem[];
   summary: PnlSummary;
 }
 
-export function PnlTable({ records, summary }: Props) {
-  if (records.length === 0) {
-    return (
-      <p className="py-4 text-sm text-muted-foreground">No P&L records.</p>
-    );
-  }
+const st = (r: PnlItem) => r.realized_st_profit + r.realized_st_loss;
+const lt = (r: PnlItem) => r.realized_lt_profit + r.realized_lt_loss;
 
+export function PnlTable({ records, summary }: Props) {
+  const columns: Column<PnlItem>[] = [
+    {
+      id: "symbol",
+      header: "Symbol",
+      value: (r) => r.symbol,
+      cell: (r) => <SymbolLink symbol={r.symbol} />,
+      footer: "Total",
+    },
+    {
+      id: "category",
+      header: "Category",
+      value: (r) => r.asset_category,
+      cell: (r) => (
+        <span className="text-muted-foreground">{r.asset_category}</span>
+      ),
+    },
+    {
+      id: "st",
+      header: "ST Realized",
+      align: "right",
+      value: st,
+      cell: (r) => <Trend value={st(r)}>{fmtUsd(st(r))}</Trend>,
+      footer: (
+        <Trend value={summary.realized_st}>{fmtUsd(summary.realized_st)}</Trend>
+      ),
+    },
+    {
+      id: "lt",
+      header: "LT Realized",
+      align: "right",
+      value: lt,
+      cell: (r) => <Trend value={lt(r)}>{fmtUsd(lt(r))}</Trend>,
+      footer: (
+        <Trend value={summary.realized_lt}>{fmtUsd(summary.realized_lt)}</Trend>
+      ),
+    },
+    {
+      id: "unrealized",
+      header: "Unrealized",
+      align: "right",
+      value: (r) => r.unrealized_total,
+      cell: (r) => (
+        <Trend value={r.unrealized_total}>{fmtUsd(r.unrealized_total)}</Trend>
+      ),
+      footer: (
+        <Trend value={summary.unrealized_total}>
+          {fmtUsd(summary.unrealized_total)}
+        </Trend>
+      ),
+    },
+    {
+      id: "total",
+      header: "Total",
+      align: "right",
+      value: (r) => r.total,
+      cell: (r) => <Trend value={r.total}>{fmtUsd(r.total)}</Trend>,
+      footer: <Trend value={summary.total}>{fmtUsd(summary.total)}</Trend>,
+    },
+  ];
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Symbol</TableHead>
-            <TableHead>Category</TableHead>
-            <TableHead className="text-right">ST Realized</TableHead>
-            <TableHead className="text-right">LT Realized</TableHead>
-            <TableHead className="text-right">Unrealized</TableHead>
-            <TableHead className="text-right">Total</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {records.map((r) => (
-            <TableRow key={r.symbol}>
-              <TableCell className="font-medium">{r.symbol}</TableCell>
-              <TableCell className="text-muted-foreground">
-                {r.asset_category}
-              </TableCell>
-              <TableCell
-                className={cn(
-                  "text-right font-mono",
-                  pnlColor(r.realized_st_profit + r.realized_st_loss),
-                )}
-              >
-                {fmtUsd(r.realized_st_profit + r.realized_st_loss)}
-              </TableCell>
-              <TableCell
-                className={cn(
-                  "text-right font-mono",
-                  pnlColor(r.realized_lt_profit + r.realized_lt_loss),
-                )}
-              >
-                {fmtUsd(r.realized_lt_profit + r.realized_lt_loss)}
-              </TableCell>
-              <TableCell
-                className={cn(
-                  "text-right font-mono",
-                  pnlColor(r.unrealized_total),
-                )}
-              >
-                {fmtUsd(r.unrealized_total)}
-              </TableCell>
-              <TableCell
-                className={cn(
-                  "text-right font-mono font-medium",
-                  pnlColor(r.total),
-                )}
-              >
-                {fmtUsd(r.total)}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <div className="flex justify-end gap-8 border-t px-4 py-3 text-sm font-semibold">
-        <span>
-          ST Realized:{" "}
-          <span className={cn("ml-1 font-mono", pnlColor(summary.realized_st))}>
-            {fmtUsd(summary.realized_st)}
-          </span>
-        </span>
-        <span>
-          LT Realized:{" "}
-          <span className={cn("ml-1 font-mono", pnlColor(summary.realized_lt))}>
-            {fmtUsd(summary.realized_lt)}
-          </span>
-        </span>
-        <span>
-          Unrealized:{" "}
-          <span
-            className={cn("ml-1 font-mono", pnlColor(summary.unrealized_total))}
-          >
-            {fmtUsd(summary.unrealized_total)}
-          </span>
-        </span>
-        <span>
-          Total:{" "}
-          <span className={cn("ml-1 font-mono", pnlColor(summary.total))}>
-            {fmtUsd(summary.total)}
-          </span>
-        </span>
-      </div>
-    </div>
+    <DataTable
+      label="Statement P&L by symbol"
+      rows={records}
+      columns={columns}
+      rowKey={(r) => r.symbol}
+      searchText={(r) => r.symbol}
+      searchPlaceholder="Search symbol…"
+      defaultSort={{ id: "total", dir: "desc" }}
+      csvName="statement-pnl"
+      emptyMessage="No P&L records."
+    />
   );
 }

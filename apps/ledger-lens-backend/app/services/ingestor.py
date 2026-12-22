@@ -7,8 +7,10 @@ deleted and replaced, making the operation idempotent.
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import re
+import threading
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -53,6 +55,38 @@ logger = logging.getLogger(__name__)
 _IBKR_RE = re.compile(r"^[A-Z]\d+_\d{4}(?:\d{4})?_\d{4}(?:\d{4})?\.csv$")
 
 
+# Serialises every "write a CSV, ingest it, log it" sequence (upload, watcher, startup scan,
+# re-ingest). Without it the watcher can start on a file the upload route is still ingesting.
+# Re-entrant so a caller holding it can call helpers that also take it.
+INGEST_LOCK = threading.RLock()
+
+
+def file_digest(filepath: str | Path) -> str:
+    """SHA-256 hex digest of a file's bytes."""
+    h = hashlib.sha256()
+    with open(filepath, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def already_ingested(
+    session: Session, filename: str, digest: str, *, accept_unhashed: bool = False
+) -> bool:
+    """True if this exact content was already ingested successfully under this filename.
+
+    ``accept_unhashed`` also counts legacy log rows written before hashes were recorded (matched
+    by filename alone) — right for the startup scan, where re-ingesting every old file would be
+    wasteful, wrong for the watcher, where a change event on such a file means it was modified.
+    """
+    rows = session.exec(
+        select(UploadLog.file_hash).where(
+            UploadLog.filename == filename, UploadLog.status == "success"
+        )
+    ).all()
+    return any(h == digest or (accept_unhashed and h is None) for h in rows)
+
+
 @dataclass
 class IngestCounts:
     position_count: int = field(default=0)
@@ -79,6 +113,7 @@ def write_upload_log(
     source: str,
     status: str,
     error_msg: str | None = None,
+    file_hash: str | None = None,
 ) -> None:
     """Insert an UploadLog row. Failures are swallowed so they never break the main ingest."""
     try:
@@ -98,6 +133,7 @@ def write_upload_log(
             source=source,
             status=status,
             error_msg=error_msg,
+            file_hash=file_hash,
         )
         session.add(log)
         session.commit()

@@ -14,10 +14,14 @@ import type {
   PnlTimeseriesItem,
   PositionTimeseriesItem,
   PreviewResponse,
+  ReingestResponse,
+  RealizedResponse,
+  RiskResponse,
   TradesResponse,
   UploadLogItem,
   UploadResponse,
   VersionResponse,
+  WithholdingResponse,
   XirrTimeseriesItem,
 } from "@/lib/types";
 
@@ -62,6 +66,45 @@ export function getCashflowsUrl(year: number) {
 
 export function getPerformanceUrl(year: number) {
   return `/api/performance?year=${year}`;
+}
+
+function withParams(path: string, params: Record<string, unknown>) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== "") q.set(k, String(v));
+  }
+  const qs = q.toString();
+  return qs ? `${path}?${qs}` : path;
+}
+
+/** `year` omitted = every year (lots are always matched over the full history). */
+export function getRealizedUrl(year: number | null, broker?: string | null) {
+  return withParams("/api/realized", { year, broker });
+}
+
+export function getWithholdingUrl(year: number | null, broker?: string | null) {
+  return withParams("/api/withholding", { year, broker });
+}
+
+export function getRiskUrl(year: number, broker?: string | null) {
+  return withParams("/api/risk", { year, broker });
+}
+
+export const SYMBOLS_URL = "/api/symbols";
+
+export function getSymbolUrl(symbol: string, broker?: string | null) {
+  return withParams(`/api/symbols/${encodeURIComponent(symbol)}`, { broker });
+}
+
+export const BACKUP_URL = "/api/admin/backup";
+
+export async function reingestAll(): Promise<ReingestResponse> {
+  const res = await fetch(`${BASE_URL}/api/admin/reingest`, { method: "POST" });
+  if (!res.ok) {
+    const data = (await res.json().catch(() => ({}))) as { detail?: string };
+    throw new Error(data.detail ?? `Re-ingest failed (${res.status})`);
+  }
+  return res.json() as Promise<ReingestResponse>;
 }
 
 // ---------------------------------------------------------------------------
@@ -155,8 +198,12 @@ export {
   type PerformanceResponse,
   type PnlTimeseriesItem,
   type PositionTimeseriesItem,
+  type RealizedResponse,
+  type ReingestResponse,
+  type RiskResponse,
   type TradesResponse,
   type UploadLogItem,
   type VersionResponse,
+  type WithholdingResponse,
   type XirrTimeseriesItem,
 };

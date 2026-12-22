@@ -1,59 +1,60 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+"use client";
+
+import { DataTable, type Column } from "@/components/ui/data-table";
+import { SymbolLink } from "@/components/shared/SymbolLink";
 import type { DividendItem } from "@/lib/types";
-import { fmtUsd, fmtDate } from "@/lib/formatters";
+import { fmtCurrency, fmtDate } from "@/lib/formatters";
 
-interface Props {
-  dividends: DividendItem[];
-}
-
-export function DividendTable({ dividends }: Props) {
-  if (dividends.length === 0) {
-    return (
-      <p className="py-4 text-sm text-muted-foreground">
-        No dividends recorded.
-      </p>
-    );
-  }
-
+export function DividendTable({ dividends }: { dividends: DividendItem[] }) {
+  const columns: Column<DividendItem>[] = [
+    {
+      id: "date",
+      header: "Date",
+      value: (d) => d.pay_date,
+      cell: (d) => (
+        <span className="text-muted-foreground">{fmtDate(d.pay_date)}</span>
+      ),
+    },
+    {
+      id: "symbol",
+      header: "Symbol",
+      value: (d) => d.symbol,
+      cell: (d) => <SymbolLink symbol={d.symbol} />,
+    },
+    {
+      id: "type",
+      header: "Type",
+      value: (d) => d.dividend_type,
+      cell: (d) => (
+        <span className="text-muted-foreground">{d.dividend_type}</span>
+      ),
+    },
+    {
+      id: "rate",
+      header: "Per Share",
+      align: "right",
+      value: (d) => d.per_share_rate,
+      cell: (d) => fmtCurrency(d.per_share_rate, d.currency),
+    },
+    {
+      id: "gross",
+      header: "Gross Amount",
+      align: "right",
+      value: (d) => d.gross_amount,
+      cell: (d) => fmtCurrency(d.gross_amount, d.currency),
+    },
+  ];
   return (
-    <div className="rounded-md border">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Date</TableHead>
-            <TableHead>Symbol</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead className="text-right">Per Share</TableHead>
-            <TableHead className="text-right">Gross Amount</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {dividends.map((d, i) => (
-            <TableRow key={i}>
-              <TableCell className="text-muted-foreground">
-                {fmtDate(d.pay_date)}
-              </TableCell>
-              <TableCell className="font-medium">{d.symbol}</TableCell>
-              <TableCell className="text-muted-foreground text-sm">
-                {d.dividend_type}
-              </TableCell>
-              <TableCell className="text-right font-mono">
-                {fmtUsd(d.per_share_rate)}
-              </TableCell>
-              <TableCell className="text-right font-mono text-green-600">
-                {fmtUsd(d.gross_amount)}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
+    <DataTable
+      label="Dividends"
+      rows={dividends}
+      columns={columns}
+      rowKey={(_, i) => String(i)}
+      searchText={(d) => d.symbol}
+      searchPlaceholder="Search symbol…"
+      defaultSort={{ id: "date", dir: "desc" }}
+      csvName="dividends"
+      emptyMessage="No dividends recorded."
+    />
   );
 }

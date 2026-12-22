@@ -1,0 +1,32 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,Period,"January 1, 2025 - December 31, 2025"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Test Investor
+Account Information,Data,Account,U0000001
+Account Information,Data,Base Currency,USD
+Net Asset Value,Header,Asset Class,Prior Total,Current Total,Change
+Net Asset Value,Data,Cash,0,1700,0
+Net Asset Value,Data,Stock,0,700,0
+Net Asset Value,Data,Total,2000,2400,400
+Net Asset Value,Header,Time Weighted Rate of Return
+Net Asset Value,Data,12.0%
+Change in NAV,Header,Field Name,Field Value
+Change in NAV,Data,Starting Value,2000
+Change in NAV,Data,Ending Value,2400
+Change in NAV,Data,Deposits & Withdrawals,0
+Change in NAV,Data,Dividends,10
+Change in NAV,Data,Withholding Tax,-3
+Change in NAV,Data,Commissions,-2
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Listing Exch,Multiplier,Type,Code
+Financial Instrument Information,Data,Stocks,AAA,ALPHA CORP,1,US0000000001,NASDAQ,1,COMMON,
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
+Open Positions,Data,Summary,Stocks,USD,AAA,4,1,100.2,400.8,175,700,299.2,
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Stocks,USD,AAA,"2025-03-03, 10:00:00",-6,150,175,900,-2,-601.2,296.8,0,C
+Trades,Data,Order,Stocks,USD,BBB,"2025-04-01, 10:00:00",-5,40,40,200,-1,-252,-53,0,C
+Dividends,Header,Currency,Date,Description,Amount
+Dividends,Data,USD,2025-06-10,AAA(US0000000001) Cash Dividend USD 1.00 per Share (Ordinary Dividend),4
+Dividends,Data,Total,,,4
+Withholding Tax,Header,Currency,Date,Description,Amount,Code
+Withholding Tax,Data,USD,2025-06-10,AAA(US0000000001) Cash Dividend USD 1.00 per Share - US Tax,-1.2,
+Withholding Tax,Data,Total,,,-1.2,

@@ -43,6 +43,10 @@ class Settings(BaseSettings):
                 return [origin.strip() for origin in v.split(",")]
         return v
 
+    # Optional shared secret. When set, every /api route (except /api/version) requires
+    # `Authorization: Bearer <token>`. Empty = open (fine for localhost / private networks).
+    api_token: str = ""
+
     @property
     def db_url(self) -> str:
         return self.database_url or f"sqlite:///{self.data_dir}/ledger_lens.db"

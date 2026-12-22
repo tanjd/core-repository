@@ -1,0 +1,43 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": [
+    "ledger-lens",
+    "ledger-lens-backend"
+  ],
+  "name": "ledger-lens-e2e",
+  "projectType": "application",
+  "sourceRoot": "apps/ledger-lens-e2e/src",
+  "tags": [],
+  "targets": {
+    "e2e": {
+      "dependsOn": [
+        "e2e-build"
+      ]
+    },
+    "e2e-build": {
+      "cache": true,
+      "executor": "nx:run-commands",
+      "inputs": [
+        {
+          "externalDependencies": [
+            "next"
+          ]
+        },
+        "{workspaceRoot}/apps/ledger-lens/src/**/*",
+        "{workspaceRoot}/apps/ledger-lens/public/**/*",
+        "{workspaceRoot}/apps/ledger-lens/next.config.ts",
+        "{workspaceRoot}/apps/ledger-lens/postcss.config.mjs",
+        "{workspaceRoot}/apps/ledger-lens/tsconfig.json",
+        "{workspaceRoot}/apps/ledger-lens/package.json",
+        "{workspaceRoot}/tsconfig.base.json"
+      ],
+      "options": {
+        "command": "pnpm exec next build apps/ledger-lens",
+        "cwd": "{workspaceRoot}"
+      },
+      "outputs": [
+        "{workspaceRoot}/apps/ledger-lens/.next"
+      ]
+    }
+  }
+}

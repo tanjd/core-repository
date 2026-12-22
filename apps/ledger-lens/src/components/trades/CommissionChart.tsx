@@ -10,6 +10,8 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { DataAsTable } from "@/components/shared/ChartTools";
+import { SERIES } from "@/lib/chart-colors";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { CommissionTimeseriesItem } from "@/lib/types";
 import { fmtUsd } from "@/lib/formatters";
@@ -49,10 +51,19 @@ export function CommissionChart({ data }: Props) {
               formatter={(v, n) => [fmtUsd(Number(v ?? 0)), String(n ?? "")]}
             />
             <Legend wrapperStyle={{ fontSize: 12 }} />
-            <Bar dataKey="Stocks" fill="#3b82f6" radius={[3, 3, 0, 0]} />
-            <Bar dataKey="Forex" fill="#8b5cf6" radius={[3, 3, 0, 0]} />
+            <Bar dataKey="Stocks" fill={SERIES.primary} radius={[3, 3, 0, 0]} />
+            <Bar
+              dataKey="Forex"
+              fill={SERIES.secondary}
+              radius={[3, 3, 0, 0]}
+            />
           </BarChart>
         </ResponsiveContainer>
+        <DataAsTable
+          caption="Commissions paid by year"
+          data={chartData}
+          format={fmtUsd}
+        />
       </CardContent>
     </Card>
   );
