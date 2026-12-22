@@ -261,3 +261,19 @@ class UploadLog(SQLModel, table=True):
     # SHA-256 of the CSV that was ingested; lets the watcher skip bytes it has already ingested
     # (e.g. the file an upload just saved). None for rows logged before this column existed.
     file_hash: str | None = None
+
+
+class FxRate(SQLModel, table=True):
+    """Year-end exchange rate IBKR printed in a statement's Forex Balances section.
+
+    ``usd_per_unit`` is IBKR's close price: how many USD one unit of ``currency`` was worth on
+    the statement's last day. Only currencies the account actually held a balance in appear.
+    """
+
+    __tablename__: ClassVar[str] = "fx_rate"  # type: ignore
+
+    id: int | None = Field(default=None, primary_key=True)
+    statement_id: int = Field(foreign_key="statement.id")
+    year: int
+    currency: str
+    usd_per_unit: float

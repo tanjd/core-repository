@@ -75,7 +75,8 @@ test.describe("dark mode", () => {
     // Contrast sanity check: body text must be clearly lighter than the page background.
     const { fg, bg } = await page.evaluate(() => {
       // getComputedStyle may return oklch()/color(); a 1x1 canvas normalises any CSS colour to RGB.
-      const ctx = document.createElement("canvas").getContext("2d")!;
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (!ctx) throw new Error("no 2d canvas context");
       const lum = (css: string) => {
         ctx.clearRect(0, 0, 1, 1);
         ctx.fillStyle = css;
@@ -89,7 +90,9 @@ test.describe("dark mode", () => {
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
       };
       return {
-        fg: lum(getComputedStyle(document.querySelector("h1")!).color),
+        fg: lum(
+          getComputedStyle(document.querySelector("h1") ?? document.body).color,
+        ),
         bg: lum(getComputedStyle(document.body).backgroundColor),
       };
     });

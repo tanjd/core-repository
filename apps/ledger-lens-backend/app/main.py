@@ -17,6 +17,7 @@ from app.routers import (
     admin,
     benchmarks,
     cashflows,
+    fx,
     holdings,
     income,
     overview,
@@ -86,6 +87,7 @@ app.include_router(cashflows.router, prefix="/api", dependencies=_auth)
 app.include_router(performance.router, prefix="/api", dependencies=_auth)
 app.include_router(timeseries.router, prefix="/api", dependencies=_auth)
 app.include_router(tax.router, prefix="/api", dependencies=_auth)
+app.include_router(fx.router, prefix="/api", dependencies=_auth)
 app.include_router(risk.router, prefix="/api", dependencies=_auth)
 app.include_router(symbols.router, prefix="/api", dependencies=_auth)
 app.include_router(benchmarks.router, prefix="/api", dependencies=_auth)

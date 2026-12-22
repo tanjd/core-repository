@@ -35,3 +35,7 @@ Dividends,Data,Total,,,10
 Withholding Tax,Header,Currency,Date,Description,Amount,Code
 Withholding Tax,Data,USD,2024-06-10,AAA(US0000000001) Cash Dividend USD 1.00 per Share - US Tax,-3,
 Withholding Tax,Data,Total,,,-3,
+Forex Balances,Header,Asset Category,Currency,Description,Quantity,Cost Price,Cost Basis in USD,Close Price,Value in USD,Unrealized P/L in USD,Code
+Forex Balances,Data,Forex,USD,SGD,1000,0.7440,-744.0000,0.7455,745.5000,1.5000,
+Forex Balances,Data,Forex,USD,USD,500,0,-500,1,500,0,
+Forex Balances,Data,Total,,,,,-1244.0000,,1245.5000,1.5000,

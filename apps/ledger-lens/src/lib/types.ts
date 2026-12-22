@@ -530,3 +530,15 @@ export interface SymbolDetail {
   withholding_total: number;
   lots: RealizedLotItem[];
 }
+
+export interface FxRateItem {
+  currency: string;
+  per_usd: number; // units of `currency` per 1 USD
+  as_of: string; // ISO date of the statement the rate came from
+  source: string;
+}
+
+export interface FxResponse {
+  base: string;
+  rates: FxRateItem[];
+}

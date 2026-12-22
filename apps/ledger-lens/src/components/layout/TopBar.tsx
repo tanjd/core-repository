@@ -17,6 +17,7 @@ import { UploadDialog } from "./UploadDialog";
 import { BrokerSwitch } from "./BrokerSwitch";
 import { CommandPalette } from "./CommandPalette";
 import { DataFreshness } from "./DataFreshness";
+import { CurrencySwitch } from "./CurrencySwitch";
 import { ThemeToggle } from "./ThemeToggle";
 
 function isTyping(target: EventTarget | null): boolean {
@@ -105,6 +106,7 @@ export function TopBar() {
               </SelectContent>
             </Select>
           )}
+          <CurrencySwitch />
           <ThemeToggle />
           <Button
             variant={privacyMode ? "secondary" : "ghost"}

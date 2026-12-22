@@ -73,13 +73,6 @@ export default function OverviewPage() {
     return <ApiErrorState error={timeseriesError} />;
   }
 
-  const totalDepositsValue = depositData?.at(-1)?.cumulative_deposits ?? 0;
-  const totalSgdDeposits = (dcaData ?? []).reduce((s, d) => s + d.sgd, 0);
-  const impliedRate =
-    totalDepositsValue > 0 && totalSgdDeposits > 0
-      ? totalSgdDeposits / totalDepositsValue
-      : null;
-
   // Empty state
   if (!hasData && !timeseriesLoading) {
     return <FirstRun />;
@@ -104,7 +97,7 @@ export default function OverviewPage() {
             year using selector above
           </p>
         </div>
-        <MoomooOverview year={selectedYear} impliedRate={impliedRate} />
+        <MoomooOverview year={selectedYear} />
       </div>
     );
   }

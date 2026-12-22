@@ -554,3 +554,20 @@ class SymbolDetail(_Base):
     dividends: list[DividendItem]
     withholding_total: float
     lots: list[RealizedLotItem]
+
+
+# ---------------------------------------------------------------------------
+# Display currency
+# ---------------------------------------------------------------------------
+
+
+class FxRateItem(_Base):
+    currency: str
+    per_usd: float  # units of `currency` per 1 USD (what you multiply a USD amount by)
+    as_of: date  # the statement's last day
+    source: str
+
+
+class FxResponse(_Base):
+    base: str
+    rates: list[FxRateItem]
