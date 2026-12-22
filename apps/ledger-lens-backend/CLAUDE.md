@@ -28,6 +28,11 @@ every push to `main` versions it automatically now, same as every other `release
   are reported as `warnings`, never given a made-up gain. Long-term = held > 365 days. It exists
   because moomoo exports carry no realized P&L at all and IBKR's is per-year only; the IBKR figure
   is returned alongside as `broker_reported` for reconciliation.
+- Stock splits are applied from IBKR's corporate-actions rows (`Split N for M` in the description,
+  parsed by `parse_split_ratio`; deduped across overlapping statements). A split rescales lots open
+  on its effective date (shares × ratio, unit cost ÷ ratio) and a trade on that day counts as
+  post-split. Mergers/spin-offs/symbol changes are still not handled. Moomoo exports carry no
+  corporate actions, so no splits apply to them.
 - `Trade.quantity` is signed for IBKR but always positive for moomoo — lot matching keys off
   `direction`, not the sign.
 - moomoo `Fill Amount` on an order row covers only its first partial fill, so `parse_moomoo_trades`

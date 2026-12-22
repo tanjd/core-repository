@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 
 import pytest
-from app.services.lots import TradeInput, match_lots
+from app.services.lots import Split, TradeInput, match_lots, parse_split_ratio
 
 
 def _t(direction: str, qty: float, price: float, when: str, fee: float = 0.0, symbol: str = "AAA"):
@@ -104,3 +104,56 @@ def test_moomoo_style_positive_quantity_sells():
     sell = TradeInput("moomoo", "1", "X", "USD", datetime(2025, 1, 5), 2, "sell", 120, -1)
     (lot,) = match_lots([buy, sell]).closed
     assert lot.gain == pytest.approx(120 - 1 - 101)
+
+
+def test_parse_split_ratio():
+    assert parse_split_ratio("IBKR(US45841N1072) Split 4 for 1 (IBKR, X, US45841N1072)") == 4
+    assert parse_split_ratio("ABC(US0000000000) Split 1 for 10 (ABC, X)") == pytest.approx(0.1)
+    assert parse_split_ratio("ABC Merged(Acquisition) with XYZ") is None
+
+
+def test_forward_split_rescales_open_lots_and_keeps_total_cost():
+    buy = _t("buy", 10, 100, "2025-01-02T10:00")  # $1000 total
+    sell = _t("sell", 40, 30, "2025-08-01T10:00")  # 40 post-split shares at $30 = $1200
+    res = match_lots([buy, sell], [Split("U1", "AAA", date(2025, 6, 17), 4)])
+    (lot,) = res.closed
+    assert lot.quantity == pytest.approx(40)
+    assert lot.cost == pytest.approx(1000)
+    assert lot.gain == pytest.approx(200)
+    assert res.unmatched == []
+
+
+def test_without_the_split_the_same_sell_over_runs_the_lot():
+    res = match_lots(
+        [_t("buy", 10, 100, "2025-01-02T10:00"), _t("sell", 40, 30, "2025-08-01T10:00")]
+    )
+    assert res.unmatched and res.unmatched[0].quantity == pytest.approx(30)
+
+
+def test_reverse_split_and_partial_sell():
+    buy = _t("buy", 100, 2, "2024-01-02T10:00")  # $200
+    sell = _t("sell", 4, 25, "2024-09-01T10:00")  # after 1-for-10: 10 shares left, sell 4
+    res = match_lots([buy, sell], [Split("U1", "AAA", date(2024, 6, 1), 0.1)])
+    (lot,) = res.closed
+    assert lot.cost == pytest.approx(80)  # 4 of 10 shares x $20 each
+    assert lot.gain == pytest.approx(20)
+
+
+def test_trade_on_the_effective_day_counts_as_post_split_and_later_buys_are_not_rescaled():
+    pre = _t("buy", 1, 100, "2025-06-01T10:00")
+    on_day = _t("buy", 4, 25, "2025-06-17T10:00")  # already post-split priced
+    sell = _t("sell", 8, 30, "2025-07-01T10:00")
+    res = match_lots([pre, on_day, sell], [Split("U1", "AAA", date(2025, 6, 17), 4)])
+    assert res.unmatched == []
+    assert sum(c.cost for c in res.closed) == pytest.approx(100 + 100)
+    assert sum(c.quantity for c in res.closed) == pytest.approx(8)
+
+
+def test_split_for_another_account_or_symbol_is_ignored():
+    buy = _t("buy", 10, 100, "2025-01-02T10:00")
+    sell = _t("sell", 10, 110, "2025-08-01T10:00")
+    res = match_lots(
+        [buy, sell],
+        [Split("OTHER", "AAA", date(2025, 6, 1), 4), Split("U1", "ZZZ", date(2025, 6, 1), 4)],
+    )
+    assert res.closed[0].cost == pytest.approx(1000)
