@@ -1,3 +1,13 @@
+## 1.11.0 (2026-12-22)
+
+### 🚀 Features
+
+- **ledger-lens,ledger-lens-backend:** add tax lots, risk and new UX ([#308](https://github.com/tanjd/core-repository/pull/308))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 1.10.3 (2026-12-15)
 
 ### 🔥 Performance
