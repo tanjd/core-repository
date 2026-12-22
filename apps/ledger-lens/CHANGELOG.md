@@ -1,3 +1,13 @@
+## 1.12.0 (2026-12-22)
+
+### 🚀 Features
+
+- **ledger-lens,ledger-lens-backend:** add display currency toggle ([#310](https://github.com/tanjd/core-repository/pull/310))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 1.11.0 (2026-12-22)
 
 ### 🚀 Features
