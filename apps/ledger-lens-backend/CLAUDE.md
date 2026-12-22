@@ -33,6 +33,11 @@ every push to `main` versions it automatically now, same as every other `release
   on its effective date (shares × ratio, unit cost ÷ ratio) and a trade on that day counts as
   post-split. Mergers/spin-offs/symbol changes are still not handled. Moomoo exports carry no
   corporate actions, so no splits apply to them.
+- `GET /api/fx` returns exchange rates for the frontend's display-currency toggle, read only from
+  IBKR's Forex Balances section (`parser/sections/fx.py` → `FxRate`; the close price on a statement's
+  last day, newest statement wins per currency). There is deliberately no market-data feed, so every
+  converted figure traces to a statement. Only currencies the account held a balance in appear, and
+  rows ingested before this existed need a re-ingest to populate it.
 - `Trade.quantity` is signed for IBKR but always positive for moomoo — lot matching keys off
   `direction`, not the sign.
 - moomoo `Fill Amount` on an order row covers only its first partial fill, so `parse_moomoo_trades`

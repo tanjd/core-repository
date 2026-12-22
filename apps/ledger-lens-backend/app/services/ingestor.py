@@ -25,6 +25,7 @@ from app.models.db import (
     Deposit,
     Dividend,
     Fee,
+    FxRate,
     MtmRecord,
     PnlRecord,
     Position,
@@ -42,6 +43,7 @@ from app.parser.moomoo import (
     parse_moomoo_trades,
 )
 from app.parser.sections.cash import parse_deposits
+from app.parser.sections.fx import parse_fx_rates
 from app.parser.sections.income import parse_dividends, parse_fees, parse_withholding_tax
 from app.parser.sections.instruments import build_instrument_info, parse_instruments
 from app.parser.sections.nav import parse_nav
@@ -224,6 +226,15 @@ def _ingest_ibkr(filepath: str | Path, session: Session) -> tuple[Statement, Ing
     _ingest_pnl(raw, stmt_id, year, alias_map, session)
     _ingest_mtm(raw, stmt_id, year, alias_map, session)
     _ingest_corporate_actions(raw, stmt_id, year, session)
+    for r in parse_fx_rates(raw):
+        session.add(
+            FxRate(
+                statement_id=stmt_id,
+                year=year,
+                currency=r["currency"],
+                usd_per_unit=r["usd_per_unit"],
+            )
+        )
 
     session.commit()
 
@@ -423,6 +434,7 @@ def _delete_existing(account_id: str, year: int, session: Session) -> None:
     session.execute(sa_delete(PnlRecord).where(PnlRecord.statement_id == stmt_id))  # type: ignore
     session.execute(sa_delete(MtmRecord).where(MtmRecord.statement_id == stmt_id))  # type: ignore
     session.execute(sa_delete(CorporateAction).where(CorporateAction.statement_id == stmt_id))  # type: ignore
+    session.execute(sa_delete(FxRate).where(FxRate.statement_id == stmt_id))  # type: ignore
     session.delete(existing)
     session.flush()
 

@@ -18,7 +18,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 import httpx
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
 from app.models.db import BenchmarkPrice
 
@@ -74,7 +74,9 @@ def ensure_benchmark_prices(symbol: str, session: Session, start: date, end: dat
     yahoo_symbol, _label = catalog_entry
 
     cached_dates = set(
-        session.exec(select(BenchmarkPrice.price_date).where(BenchmarkPrice.symbol == symbol)).all()
+        session.exec(
+            select(col(BenchmarkPrice.price_date)).where(BenchmarkPrice.symbol == symbol)
+        ).all()
     )
     covers_range = bool(cached_dates) and min(cached_dates) <= start and max(cached_dates) >= end
     if covers_range:

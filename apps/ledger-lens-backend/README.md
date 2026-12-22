@@ -41,6 +41,8 @@ the full dashboard feature set.
   multi-year time series
 - `GET /api/realized?year=&broker=` — FIFO-matched closed lots, gains by symbol, short/long-term
   split (omit `year` for all years); `GET /api/withholding` — dividend withholding by symbol
+- `GET /api/fx` — exchange rates for the display-currency toggle, taken from IBKR's own Forex
+  Balances section (newest statement per currency); no market-data feed
 - `GET /api/risk?year=&broker=` — concentration (top-N, HHI), currency/broker exposure, cash drag
 - `GET /api/admin/backup` — consistent SQLite snapshot; `POST /api/admin/reingest` — re-parse
   every CSV in the data dir
