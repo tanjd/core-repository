@@ -321,34 +321,57 @@ export function RealizedPnlSection({ data, allYears }: Props) {
           </ul>
         </div>
       )}
-      {brokers.map((b) => (
-        <section key={b} aria-label={`${BROKER_LABELS[b] ?? b} realized gains`}>
-          <div className="mb-3 flex items-center gap-2">
-            <h2 className="text-lg font-semibold">{BROKER_LABELS[b] ?? b}</h2>
-            {APPROXIMATE_BROKERS.has(b) && (
-              <Badge variant="secondary">estimated</Badge>
+      {brokers.map((b) => {
+        // Warnings are "<broker>: …" — a section with any is missing some sells' gains.
+        const excluded = data.warnings.filter((w) => w.startsWith(`${b}: `));
+        return (
+          <section
+            key={b}
+            aria-label={`${BROKER_LABELS[b] ?? b} realized gains`}
+          >
+            <div className="mb-3 flex items-center gap-2">
+              <h2 className="text-lg font-semibold">{BROKER_LABELS[b] ?? b}</h2>
+              {APPROXIMATE_BROKERS.has(b) && (
+                <Badge variant="secondary">estimated</Badge>
+              )}
+              {excluded.length > 0 && (
+                <Badge
+                  variant="outline"
+                  className="border-amber-500/50 text-amber-600 dark:text-amber-400"
+                >
+                  partial
+                </Badge>
+              )}
+            </div>
+            {excluded.length > 0 && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                {excluded.length} sell{excluded.length === 1 ? "" : "s"} could
+                not be matched to a buy and{" "}
+                {excluded.length === 1 ? "is" : "are"} left out, so the totals
+                below are incomplete.
+              </p>
             )}
-          </div>
-          {APPROXIMATE_BROKERS.has(b) && (
-            <p className="mb-3 text-sm text-muted-foreground">
-              Moomoo exports are approximate and report no realized P/L of their
-              own, so these figures are an estimate rebuilt from trade history.
-              They are kept separate from IBKR.
-            </p>
-          )}
-          <BrokerBlock
-            allYears={allYears}
-            data={{
-              ...data,
-              warnings: [],
-              summaries: data.summaries.filter((s) => s.broker === b),
-              by_year: data.by_year.filter((y) => y.broker === b),
-              by_symbol: data.by_symbol.filter((s) => s.broker === b),
-              lots: data.lots.filter((l) => l.broker === b),
-            }}
-          />
-        </section>
-      ))}
+            {APPROXIMATE_BROKERS.has(b) && (
+              <p className="mb-3 text-sm text-muted-foreground">
+                Moomoo exports are approximate and report no realized P/L of
+                their own, so these figures are an estimate rebuilt from trade
+                history. They are kept separate from IBKR.
+              </p>
+            )}
+            <BrokerBlock
+              allYears={allYears}
+              data={{
+                ...data,
+                warnings: [],
+                summaries: data.summaries.filter((s) => s.broker === b),
+                by_year: data.by_year.filter((y) => y.broker === b),
+                by_symbol: data.by_symbol.filter((s) => s.broker === b),
+                lots: data.lots.filter((l) => l.broker === b),
+              }}
+            />
+          </section>
+        );
+      })}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import useSWR, { mutate as globalMutate } from "swr";
 import {
   fetcher,
+  FX_URL,
   BENCHMARKS_URL,
   BROKER_INFO_URL,
   BROKERS_URL,
@@ -48,11 +49,16 @@ import type {
   VersionResponse,
   WithholdingResponse,
   XirrTimeseriesItem,
+  FxResponse,
 } from "@/lib/types";
 
 // ---------------------------------------------------------------------------
 // Per-year hooks
 // ---------------------------------------------------------------------------
+
+export function useFx() {
+  return useSWR<FxResponse>(FX_URL, fetcher);
+}
 
 export function useOverview(year: number | null, broker?: string) {
   const key = year ? getOverviewUrl(year, broker) : null;

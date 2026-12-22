@@ -6,14 +6,13 @@ import { UnrealizedPnlChart } from "@/components/holdings/UnrealizedPnlChart";
 import { KpiCard } from "@/components/overview/KpiCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiErrorState } from "@/components/layout/ApiErrorState";
-import { fmtUsd, fmtSgd, pnlColor } from "@/lib/formatters";
+import { fmtUsd, pnlColor } from "@/lib/formatters";
 
 interface Props {
   year: number | null;
-  impliedRate?: number | null;
 }
 
-export function MoomooOverview({ year, impliedRate }: Props) {
+export function MoomooOverview({ year }: Props) {
   const {
     data: holdings,
     isLoading: holdingsLoading,
@@ -73,11 +72,7 @@ export function MoomooOverview({ year, impliedRate }: Props) {
         <KpiCard
           title="Portfolio Value"
           value={fmtUsd(portfolioValue)}
-          subtitle={
-            impliedRate
-              ? `≈ ${fmtSgd(portfolioValue * impliedRate)} SGD · Market value`
-              : "Market value"
-          }
+          subtitle="Market value"
         />
         <KpiCard
           title="Unrealized P&L"

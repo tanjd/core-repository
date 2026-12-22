@@ -46,23 +46,14 @@ export function AllTimeSummaryCards({
   const latestUnrealized = pnlData.at(-1)?.unrealized ?? 0;
   const latestYear = navData.at(-1)?.year;
 
-  // SGD deposit total comes from DCA data (native SGD amounts).
-  // Rate = total SGD deposited / total USD equivalent of deposits.
-  // totalDeposits is the USD-denominated cumulative deposit total from the deposits timeseries,
-  // which already reflects the real USD equivalent of every SGD->USD conversion.
+  // Native SGD deposits (never converted — the display-currency toggle handles USD amounts).
   const totalSgdDeposits = (dcaData ?? []).reduce((s, d) => s + d.sgd, 0);
-  const impliedRate =
-    totalDeposits > 0 && totalSgdDeposits > 0
-      ? totalSgdDeposits / totalDeposits
-      : null;
 
   const cards = [
     {
       title: "Current Portfolio Value",
       value: fmtUsd(latestNav),
-      subtitle: impliedRate
-        ? `≈ ${fmtSgd(latestNav * impliedRate)} · ${yearCount}yr`
-        : `Across ${yearCount} year${yearCount !== 1 ? "s" : ""}`,
+      subtitle: `Across ${yearCount} year${yearCount !== 1 ? "s" : ""}`,
       valueClass: "",
     },
     {
@@ -89,7 +80,7 @@ export function AllTimeSummaryCards({
       subtitle: hasMoomoo
         ? "IBKR deposits + Moomoo est. from trades"
         : totalSgdDeposits > 0
-          ? `${fmtSgd(totalSgdDeposits)} SGD`
+          ? `${fmtSgd(totalSgdDeposits)} deposited in SGD`
           : "Cumulative USD",
       valueClass: "",
     },

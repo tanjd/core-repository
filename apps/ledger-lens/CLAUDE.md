@@ -43,3 +43,15 @@ forwards `LEDGER_API_TOKEN` (if set) as a bearer token server-side. E2E coverage
 - Charts share `lib/chart-colors.ts`; time-series charts get `RangeButtons` + `ChartTable`
   (`components/shared/ChartTools.tsx`). Allocation is sorted bars, not pies.
 - Shortcuts: Cmd/Ctrl-K palette, Shift+P privacy. Theme via `next-themes` (system by default).
+- **Display currency** (`context/CurrencyContext.tsx`, `lib/formatters.ts`): "USD" (default) shows
+  every amount as reported. Picking another currency converts only amounts denominated in USD (the
+  statements' base currency) with the rate IBKR printed in its Forex Balances section
+  (`GET /api/fx`); amounts natively in another currency are never converted. The rate is pushed
+  into the module-level `fmtUsd`/`fmtCurrency`/`fmtCompact` during render, and the provider re-keys
+  its subtree on change — so ~100 call sites needed no edits, but any new money formatting must go
+  through those helpers. One current rate is applied to every period (not historical) and
+  `CurrencyNote` says so; CSV exports stay unconverted. The selector is hidden until a statement
+  has a rate, so an existing database needs "Re-ingest all CSVs" once to populate `fx_rate`.
+  Converted amounts print as `SGD 1,234.00` (not `$`), so they can't pass for USD.
+- Pure helpers are unit-tested with Vitest (`pnpm nx test ledger-lens`); UI behaviour belongs in
+  `apps/ledger-lens-e2e`.

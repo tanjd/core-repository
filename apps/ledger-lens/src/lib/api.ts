@@ -114,6 +114,7 @@ export async function reingestAll(): Promise<ReingestResponse> {
 export const VERSION_URL = "/api/version";
 export const BROKERS_URL = "/api/brokers";
 export const BROKER_INFO_URL = "/api/broker-info";
+export const FX_URL = "/api/fx";
 export const UPLOAD_HISTORY_URL = "/api/upload-history";
 
 export function getTimeseriesUrl(
