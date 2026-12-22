@@ -18,8 +18,8 @@ from app.models.api import (
     WithholdingSummary,
     WithholdingSymbolItem,
 )
-from app.models.db import Dividend, Statement, Trade, WithholdingTax
-from app.services.lots import ClosedLot, TradeInput, match_lots
+from app.models.db import CorporateAction, Dividend, Statement, Trade, WithholdingTax
+from app.services.lots import ClosedLot, Split, TradeInput, match_lots, parse_split_ratio
 
 router = APIRouter()
 
@@ -51,6 +51,29 @@ def _stock_trade_inputs(session: Session, broker: str | None) -> list[TradeInput
     ]
 
 
+def _splits(session: Session, broker: str | None) -> list[Split]:
+    """Splits from IBKR's corporate-actions section (the only broker that reports them).
+
+    Overlapping statements (e.g. two year-to-date files) repeat the same action, so dedupe.
+    """
+    if broker == "moomoo":
+        return []
+    rows = session.exec(
+        select(CorporateAction, Statement).join(
+            Statement,
+            CorporateAction.statement_id == Statement.id,  # type: ignore
+        )
+    ).all()
+    found: dict[tuple[str, str, object, float], Split] = {}
+    for ca, st in rows:
+        ratio = parse_split_ratio(ca.description)
+        if ratio is not None and ratio != 1:
+            found[(st.account_id, ca.symbol, ca.action_date, ratio)] = Split(
+                st.account_id, ca.symbol, ca.action_date, ratio
+            )
+    return list(found.values())
+
+
 @router.get("/realized", response_model=RealizedResponse)
 def get_realized(
     year: int | None = None,
@@ -59,7 +82,7 @@ def get_realized(
 ) -> RealizedResponse:
     # Matching always runs over the full history — a sell in 2025 may close a 2022 lot.
     trades = _stock_trade_inputs(session, broker)
-    result = match_lots(trades)
+    result = match_lots(trades, _splits(session, broker))
     all_years = sorted({c.close_date.year for c in result.closed})
     closed = [c for c in result.closed if year is None or c.close_date.year == year]
 
@@ -82,8 +105,8 @@ def get_realized(
         lots=[_lot_item(c) for c in closed],
         warnings=[
             f"{u.broker}: {u.quantity:g} {u.symbol} sold from {u.first_date} with no matching "
-            "buy in the imported history (lot opened before the first statement, a split, or "
-            "a short) — excluded from realized P&L"
+            "buy in the imported history (lot opened before the first statement, or a short) — "
+            "excluded from realized P&L"
             for u in result.unmatched
             if year is None or u.first_date.year <= year
         ],
