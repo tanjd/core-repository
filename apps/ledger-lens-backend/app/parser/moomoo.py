@@ -89,7 +89,10 @@ def parse_moomoo_trades(filepath: str | Path) -> dict[int, list[dict]]:
             fill_time = _parse_fill_time(row["Fill Time"])
             year = fill_time.year
 
-            fill_amount = parse_float_or_zero(row.get("Fill Amount", "0"))
+            # "Fill Amount" on the order row only covers the *first* partial fill (later fills
+            # sit on the blank-Side sub-rows we skip), while "Filled@Avg Price" is the order's
+            # total quantity at its average price — so derive the amount from that pair.
+            fill_amount = fill_qty * fill_price
             commission = -(parse_float_or_zero(row.get("Total", "0")))
             # Proceeds: positive for sells, negative for buys (convention matches IBKR)
             proceeds = fill_amount if side.lower() == "sell" else -fill_amount

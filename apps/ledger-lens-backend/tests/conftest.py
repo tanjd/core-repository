@@ -31,3 +31,15 @@ def client(tmp_path, monkeypatch) -> Iterator[TestClient]:
 
     with TestClient(main.app) as c:
         yield c
+
+
+# Fixtures are stored under space-free names (the repo's pre-commit hook mishandles spaces);
+# these are the names the app's filename check requires when they are uploaded.
+UPLOAD_NAMES = {
+    "moomoo-history.csv": "History-Margin Account(0001)-20260307-101500.csv",
+    "moomoo-positions.csv": "Positions-Margin Account(0001)-20260307-101500.csv",
+}
+
+
+def upload_name(stored_name: str) -> str:
+    return UPLOAD_NAMES.get(stored_name, stored_name)

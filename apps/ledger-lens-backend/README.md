@@ -24,10 +24,11 @@ the full dashboard feature set.
 
 ## Environment variables
 
-| Variable              | Description                                                  | Default                 |
-| --------------------- | ------------------------------------------------------------ | ----------------------- |
-| `LEDGER_DATA_DIR`     | Directory where CSVs are watched and the SQLite DB is stored | `./data`                |
-| `LEDGER_CORS_ORIGINS` | Comma-separated CORS origins allowed to call the API         | `http://localhost:3000` |
+| Variable              | Description                                                                    | Default                 |
+| --------------------- | ------------------------------------------------------------------------------ | ----------------------- |
+| `LEDGER_DATA_DIR`     | Directory where CSVs are watched and the SQLite DB is stored                   | `./data`                |
+| `LEDGER_CORS_ORIGINS` | Comma-separated CORS origins allowed to call the API                           | `http://localhost:3000` |
+| `LEDGER_API_TOKEN`    | If set, `/api/*` (except `/api/version`) needs `Authorization: Bearer <token>` | _(unset = open)_        |
 
 ## API Endpoints
 
@@ -38,6 +39,11 @@ the full dashboard feature set.
   `/api/cashflows`, `/api/performance` — per-year dashboard data
 - `GET /api/timeseries/{nav,deposits,dividends,pnl,dca,commissions}` —
   multi-year time series
+- `GET /api/realized?year=&broker=` — FIFO-matched closed lots, gains by symbol, short/long-term
+  split (omit `year` for all years); `GET /api/withholding` — dividend withholding by symbol
+- `GET /api/risk?year=&broker=` — concentration (top-N, HHI), currency/broker exposure, cash drag
+- `GET /api/admin/backup` — consistent SQLite snapshot; `POST /api/admin/reingest` — re-parse
+  every CSV in the data dir
 - `GET /health` — health check
 - `GET /api/version` — running app version
 
