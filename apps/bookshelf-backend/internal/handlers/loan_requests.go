@@ -246,6 +246,29 @@ func buildContactPair(lr models.LoanRequest) (borrower, owner safeUser) {
 	return revealedUser(lr.Borrower, reveal), revealedUser(lr.Copy.Owner, reveal)
 }
 
+// redactLoanRequest applies the same contact-reveal rule to endpoints that
+// return the LoanRequest model itself. models.User serialises email and phone,
+// so a preloaded Borrower or Copy.Owner must not be returned as is.
+func redactLoanRequest(lr models.LoanRequest) models.LoanRequest {
+	borrower, owner := buildContactPair(lr)
+	lr.Borrower = borrower.toUser()
+	lr.Copy.Owner = owner.toUser()
+	return lr
+}
+
+// toUser is the inverse of revealedUser, for responses typed as models.User.
+func (s safeUser) toUser() models.User {
+	return models.User{
+		ID:               s.ID,
+		Name:             s.Name,
+		Email:            s.Email,
+		Phone:            s.Phone,
+		TelegramUsername: s.TelegramUsername,
+		WhatsAppUsername: s.WhatsAppUsername,
+		ContactNote:      s.ContactNote,
+	}
+}
+
 // toGetLoanRequestBody maps a LoanRequest to its API response body,
 // redacting borrower/owner contact info unless the loan is accepted.
 func toGetLoanRequestBody(lr models.LoanRequest) getLoanRequestBody {
@@ -433,7 +456,7 @@ func (h *LoanRequestHandler) createLoanRequest(ctx context.Context, input *creat
 
 	h.finalizeLoanRequest(ctx, &lr, bookCopy)
 
-	return &createLoanRequestOutput{Body: lr}, nil
+	return &createLoanRequestOutput{Body: redactLoanRequest(lr)}, nil
 }
 
 // getRequestableCopy fetches a copy and verifies it can be requested by borrowerID.
@@ -708,7 +731,7 @@ func (h *LoanRequestHandler) updateLoanRequest(ctx context.Context, input *updat
 
 	h.runLoanWorkflowSideEffect(ctx, lr, action)
 
-	return &updateLoanRequestOutput{Body: *lr}, nil
+	return &updateLoanRequestOutput{Body: redactLoanRequest(*lr)}, nil
 }
 
 // acceptOrRejectLoan validates and applies an accept/reject transition; only
@@ -858,7 +881,7 @@ func (h *LoanRequestHandler) updateExpectedReturnDate(
 		lr = reloaded
 	}
 
-	return &updateExpectedReturnDateOutput{Body: *lr}, nil
+	return &updateExpectedReturnDateOutput{Body: redactLoanRequest(*lr)}, nil
 }
 
 // runLoanWorkflowSideEffect fires the workflow callback matching the action

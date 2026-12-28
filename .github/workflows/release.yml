@@ -20,7 +20,14 @@ jobs:
     # or failure), so we still need to check conclusion ourselves. Manual
     # workflow_dispatch runs bypass this - there's no workflow_run event to
     # check in that case.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    # `branches:` above matches the branch *name*, so a fork PR opened from the
+    # fork's own main would also get here; this job holds secrets, so only a
+    # push to this repo counts.
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository) }}
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:

@@ -206,3 +206,28 @@ func TestSetAuth_RejectsNonHS256HMAC(t *testing.T) {
 		})
 	}
 }
+
+// Emailed links (digest unsubscribe, OTP magic links) are signed with the same
+// secret as sessions, so SetAuth must not accept them as a login.
+func TestSetAuth_RejectsNonSessionTokens(t *testing.T) {
+	expiry := jwt.NewNumericDate(time.Now().Add(time.Hour))
+	tests := map[string]jwt.MapClaims{
+		"unsubscribe link":  {"purpose": "unsubscribe_digest", "user_id": 1, "exp": expiry},
+		"token with no exp": {"user_id": 1, "role": "admin"},
+	}
+
+	for name, claims := range tests {
+		t.Run(name, func(t *testing.T) {
+			signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(testSecret))
+			require.NoError(t, err)
+
+			var gotUserID uint
+			next := http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) { gotUserID = GetUserID(r.Context()) })
+			req := httptest.NewRequestWithContext(context.Background(), http.MethodGet, "/", nil)
+			req.Header.Set("Authorization", "Bearer "+signed)
+			SetAuth(testSecret)(next).ServeHTTP(httptest.NewRecorder(), req)
+
+			assert.Equal(t, uint(0), gotUserID)
+		})
+	}
+}

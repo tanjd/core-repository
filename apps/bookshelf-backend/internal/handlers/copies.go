@@ -465,6 +465,9 @@ func (h *CopyHandler) transferCopy(ctx context.Context, input *transferCopyInput
 	if err != nil {
 		return nil, huma.Error500InternalServerError("could not reload copy")
 	}
+	// The new owner is only known to the caller by the email they typed, so
+	// don't hand back the rest of that member's record.
+	loaded.Owner = models.User{ID: loaded.Owner.ID, Name: loaded.Owner.Name}
 	return &transferCopyOutput{Body: *loaded}, nil
 }
 
