@@ -1,3 +1,13 @@
+## 0.34.4 (2026-12-28)
+
+### 🩹 Fixes
+
+- **bookshelf-backend:** tighten session auth and contact redaction ([#311](https://github.com/tanjd/core-repository/pull/311))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 0.34.3 (2026-12-15)
 
 This was a version bump only for bookshelf-backend to align it with other projects, there were no code changes.
