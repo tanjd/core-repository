@@ -21,6 +21,10 @@ const roleKey contextKey = "role"
 type JWTClaims struct {
 	UserID uint   `json:"user_id"`
 	Role   string `json:"role"`
+	// Purpose is never set on a session token. Every other token signed with
+	// the same secret (unsubscribe and OTP magic links) sets it, so SetAuth
+	// can refuse to treat one of those as a login.
+	Purpose string `json:"purpose,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -41,8 +45,8 @@ func SetAuth(secret string) func(http.Handler) http.Handler {
 				claims := &JWTClaims{}
 				token, err := jwt.ParseWithClaims(tokenStr, claims, func(*jwt.Token) (interface{}, error) {
 					return []byte(secret), nil
-				}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}))
-				if err == nil && token.Valid {
+				}, jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}), jwt.WithExpirationRequired())
+				if err == nil && token.Valid && claims.Purpose == "" {
 					ctx := context.WithValue(r.Context(), userIDKey, claims.UserID)
 					ctx = context.WithValue(ctx, roleKey, claims.Role)
 					r = r.WithContext(ctx)

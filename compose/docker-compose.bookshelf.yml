@@ -7,10 +7,11 @@ services:
     volumes:
       - /mnt/apps/bookshelf:/app/data
     environment:
-      - ENV=${ENV}
+      - ENV=${ENV:-prd}
       - PORT=${PORT:-8000}
       - DB_PATH=${DB_PATH}
       - JWT_SECRET=${JWT_SECRET}
+      - ENCRYPTION_SECRET=${ENCRYPTION_SECRET}
       - CORS_ORIGINS=https://${DOMAIN}
       - FRONTEND_ORIGIN=https://${DOMAIN}
       - TRUSTED_PROXIES=${TRUSTED_PROXIES:-}
@@ -93,7 +94,7 @@ services:
       # Same bot, same token/secret as bookshelf-backend above — one bot
       # serves both roles (backend pushes notifications directly to
       # Telegram; this service only long-polls for the /start link command).
-      - ENV=${ENV}
+      - ENV=${ENV:-prd}
       - BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - BOOKSHELF_BACKEND_URL=http://bookshelf-backend:8000
       - BOOKSHELF_INTERNAL_TOKEN=${TELEGRAM_INTERNAL_SECRET}

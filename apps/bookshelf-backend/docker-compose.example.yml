@@ -15,7 +15,7 @@ services:
     image: ghcr.io/tanjd/bookshelf-backend:latest
     restart: unless-stopped
     environment:
-      ENV: ${ENV:-dev}
+      ENV: ${ENV:-prd}
       PORT: "8000"
       DB_PATH: /app/data/bookshelf.db
       JWT_SECRET: ${JWT_SECRET:?set a long random string in .env — see .env.compose.example}
@@ -61,7 +61,7 @@ services:
     image: ghcr.io/tanjd/bookshelf-bot:latest
     restart: unless-stopped
     environment:
-      ENV: ${ENV:-dev}
+      ENV: ${ENV:-prd}
       BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       BOT_TOKEN_DEV: ${TELEGRAM_BOT_TOKEN:-}
       BOOKSHELF_BACKEND_URL: http://bookshelf-backend:8000
