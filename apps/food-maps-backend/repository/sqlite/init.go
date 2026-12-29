@@ -33,6 +33,10 @@ func InitializeDatabase(dbPath string) error {
 		return fmt.Errorf("failed to execute schema: %w", err)
 	}
 
+	if err := db.addMissingColumns(context.Background()); err != nil {
+		return fmt.Errorf("failed to migrate database: %w", err)
+	}
+
 	log.Info().Str("path", dbPath).Msg("Database initialized successfully")
 	return nil
 }

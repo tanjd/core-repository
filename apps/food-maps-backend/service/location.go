@@ -8,7 +8,6 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/tanjd/core-repository/apps/food-maps-backend/model"
 	"github.com/tanjd/core-repository/apps/food-maps-backend/repository"
-	"github.com/tanjd/core-repository/apps/food-maps-backend/repository/sqlite"
 )
 
 type LocationService struct {
@@ -25,9 +24,6 @@ func (s *LocationService) CreateLocation(ctx context.Context, req *model.CreateL
 		return nil, fmt.Errorf("failed to begin transaction: %w", err)
 	}
 	defer rollbackTx(tx)
-
-	// Add transaction to context
-	ctx = context.WithValue(ctx, sqlite.TxKey, tx)
 
 	city, err := getOrCreateCity(ctx, tx, req.Body.Country, req.Body.City)
 	if err != nil {
@@ -83,9 +79,6 @@ func (s *LocationService) UpdateLocation(ctx context.Context, id string, req *mo
 		return nil, fmt.Errorf("failed to begin transaction: %w", err)
 	}
 	defer rollbackTx(tx)
-
-	// Add transaction to context
-	ctx = context.WithValue(ctx, sqlite.TxKey, tx)
 
 	location, err := tx.GetLocation(ctx, id)
 	if err != nil {

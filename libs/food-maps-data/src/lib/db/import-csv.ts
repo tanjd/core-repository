@@ -2,7 +2,7 @@ import { readdir, readFile } from "fs/promises";
 import { join } from "path";
 import { StorageManager } from "./storage";
 import { parseCsvContent } from "../csv-parser";
-import { cityToCountry } from "../data/city-country-map";
+import { areaForCity } from "../data/city-country-map";
 
 async function importCsvFiles() {
   const csvDir = join(process.cwd(), "data/food-maps");
@@ -27,10 +27,10 @@ async function importCsvFiles() {
     for (const file of foodMapFiles) {
       try {
         const content = await readFile(join(csvDir, file), "utf-8");
-        const city = file
+        const name = file
           .replace(/-food\.csv$/, "") // New format
           .replace(/-/g, " "); // Convert dashes to spaces
-        const country = cityToCountry[city] || "Unknown";
+        const { city, country } = areaForCity(name);
 
         console.log(`Processing ${file}...`);
         const locations = parseCsvContent(content, city, country);

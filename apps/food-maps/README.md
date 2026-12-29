@@ -5,6 +5,9 @@ A web application for managing and viewing your saved food locations from Google
 ## Features
 
 - View food locations grouped by country and city
+- Search and filter places, and see them on a map (OpenStreetMap tiles)
+- Mark places visited (Again, Fine or Skip) and add notes and tags
+- Import Google Maps lists by share link, and refresh them later
 - Import CSV files exported from Google Maps
 - Automatic deduplication of locations
 - Tags and descriptions support
@@ -37,7 +40,25 @@ interface FoodLocation {
 }
 ```
 
-## Importing Data
+## Running
+
+Start the API and the web app together with `pnpm nx dev food-maps`. The web app
+reaches the API at `FOOD_MAPS_API_URL` (default `http://localhost:8080`).
+The API's database path is set with `SERVICE_DB_PATH` or `--db-path`.
+
+Neither has a login, so keep both on a private network.
+
+## Importing by share link
+
+1. In Google Maps, share a list and turn on link sharing
+2. Open `/import`, paste the link and preview it
+3. Check the city and country, then import
+
+**Refresh** fetches the list again. Places removed from the list are flagged,
+not deleted. This relies on an undocumented Google endpoint, so it can break
+without notice. Lists of 500 or more places are not supported.
+
+## Importing Takeout CSV files
 
 ### CSV File Requirements
 

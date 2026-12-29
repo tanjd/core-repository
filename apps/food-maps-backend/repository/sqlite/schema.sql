@@ -57,3 +57,23 @@ BEGIN
   SET updated_at = CURRENT_TIMESTAMP
   WHERE id = NEW.id;
 END;
+
+-- Google Maps lists imported by share link
+CREATE TABLE IF NOT EXISTS lists (
+  id TEXT PRIMARY KEY, -- Google's list ID
+  url TEXT NOT NULL,
+  title TEXT NOT NULL,
+  city_id INTEGER NOT NULL,
+  refreshed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (city_id) REFERENCES cities(id)
+);
+
+-- Which places each list holds; removed_at is set when a place leaves the list
+CREATE TABLE IF NOT EXISTS list_locations (
+  list_id TEXT NOT NULL,
+  location_id TEXT NOT NULL,
+  removed_at DATETIME,
+  PRIMARY KEY (list_id, location_id),
+  FOREIGN KEY (list_id) REFERENCES lists(id) ON DELETE CASCADE,
+  FOREIGN KEY (location_id) REFERENCES locations(id) ON DELETE CASCADE
+);

@@ -1,22 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import HomePage from "../src/app/page";
 
+// Server actions cannot run under Jest.
+jest.mock("../src/components/actions", () => ({}));
+
 // Mock ApiClient
 jest.mock("@tanjd/food-maps-data", () => ({
   ApiClient: jest.fn().mockImplementation(() => ({
     healthCheck: jest.fn().mockResolvedValue(true),
-    getLocationsByCountry: jest.fn().mockResolvedValue([
-      {
-        country: "Test Country",
-        cities: [
-          {
-            name: "Test City",
-            locationCount: 0,
-          },
-        ],
-        totalLocations: 0,
-      },
-    ]),
+    getAllPlaces: jest.fn().mockResolvedValue([]),
   })),
 }));
 
