@@ -1,3 +1,13 @@
+## 0.5.5 (2026-12-29)
+
+### 🚀 Features
+
+- **food-maps,food-maps-backend,food-maps-data:** import lists by link ([#312](https://github.com/tanjd/core-repository/pull/312))
+
+### ❤️ Thank You
+
+- Jeddy Tan @tanjd
+
 ## 0.5.4 (2026-12-28)
 
 This was a version bump only for food-maps-backend to align it with other projects, there were no code changes.
