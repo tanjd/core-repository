@@ -5,6 +5,12 @@
   "sourceRoot": "apps/food-maps",
   "tags": [],
   "targets": {
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "nx run-many -t serve -p food-maps-backend,food-maps --parallel=2"
+      }
+    },
     "serve": {
       "options": {
         "port": 3000

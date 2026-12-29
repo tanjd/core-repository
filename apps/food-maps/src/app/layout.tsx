@@ -1,3 +1,6 @@
+import "@fontsource-variable/bricolage-grotesque";
+import Link from "next/link";
+import { AddList } from "../components/add-list";
 import "./global.css";
 
 export const metadata = {
@@ -12,18 +15,26 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-gray-50">
-        <nav className="bg-white shadow-sm">
-          <div className="container mx-auto px-4 py-4">
-            <a
-              href="/"
-              className="text-xl font-semibold text-gray-900 hover:text-gray-700 transition-colors"
-            >
-              Food Maps
-            </a>
-          </div>
+      {/* Extensions such as Grammarly add attributes to <body> before React
+          loads. This ignores mismatches on this element only. */}
+      <body className="min-h-screen" suppressHydrationWarning>
+        <nav className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
+          <Link
+            href="/"
+            className="font-display text-xl font-extrabold tracking-tight"
+          >
+            food<span className="text-accent">maps</span>
+          </Link>
+          <Link
+            href="/import"
+            className="rounded-full border border-line px-4 py-1.5 text-sm text-muted"
+          >
+            Manage lists
+          </Link>
         </nav>
-        {children}
+        {/* Bottom padding keeps the floating add button off the content. */}
+        <div className="mx-auto max-w-3xl px-5 pb-28">{children}</div>
+        <AddList />
       </body>
     </html>
   );

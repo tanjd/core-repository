@@ -1,9 +1,19 @@
-import { CsvUploadResult, FoodLocation, LocationGroup } from "./types";
+import {
+  CsvUploadResult,
+  FoodLocation,
+  ImportPreview,
+  ImportResult,
+  LocationGroup,
+  PlaceUpdate,
+  SavedList,
+} from "./types";
 
 export class ApiClient {
   private baseUrl: string;
 
-  constructor(baseUrl = "http://localhost:8080") {
+  constructor(
+    baseUrl = process.env["FOOD_MAPS_API_URL"] || "http://localhost:8080",
+  ) {
     this.baseUrl = baseUrl;
   }
 
@@ -72,5 +82,57 @@ export class ApiClient {
       console.error("Health check failed:", error);
       return false;
     }
+  }
+
+  // The methods below throw, so that callers can show the reason.
+  private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    const response = await fetch(`${this.baseUrl}${path}`, {
+      cache: "no-store",
+      headers: { "Content-Type": "application/json" },
+      ...init,
+    });
+    if (!response.ok) {
+      const problem = await response.json().catch(() => null);
+      throw new Error(problem?.detail ?? `HTTP error ${response.status}`);
+    }
+    return await response.json();
+  }
+
+  private post<T>(path: string, body?: unknown): Promise<T> {
+    return this.request<T>(path, {
+      method: "POST",
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  }
+
+  getAllPlaces(): Promise<FoodLocation[]> {
+    return this.request("/api/places");
+  }
+
+  async updatePlace(id: string, update: PlaceUpdate): Promise<void> {
+    await this.request(`/api/places/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(update),
+    });
+  }
+
+  getLists(): Promise<SavedList[]> {
+    return this.request("/api/lists");
+  }
+
+  previewImport(url: string): Promise<ImportPreview> {
+    return this.post("/api/imports/preview", { url });
+  }
+
+  importList(
+    url: string,
+    city: string,
+    country: string,
+  ): Promise<ImportResult> {
+    return this.post("/api/imports", { url, city, country });
+  }
+
+  refreshList(id: string): Promise<ImportResult> {
+    return this.post(`/api/lists/${encodeURIComponent(id)}/refresh`);
   }
 }

@@ -1,10 +1,9 @@
-import {
-  ApiClient,
-  cityToCountry,
-  parseCsvContent,
-} from "@tanjd/food-maps-data";
+import { ApiClient, areaForCity, parseCsvContent } from "@tanjd/food-maps-data";
 import path from "node:path";
 import { readdir, readFile } from "node:fs/promises";
+
+// Importing on request must not happen at build time.
+export const dynamic = "force-dynamic";
 
 async function processFiles() {
   try {
@@ -32,11 +31,11 @@ async function processFiles() {
 
       const content = await readFile(path.join(csvDir, file), "utf-8");
       // Handle both formats: "City (Food).csv" and "city-food.csv"
-      const city = file
+      const name = file
         .replace(/\s*\(Food\)\.csv$/, "") // Old format
         .replace(/-food\.csv$/, "") // New format
         .replace(/-/g, " "); // Convert dashes to spaces
-      const country = cityToCountry[city] || "Unknown";
+      const { city, country } = areaForCity(name);
 
       try {
         const locations = parseCsvContent(content, city, country);
@@ -72,22 +71,18 @@ export default async function UploadPage() {
   const result = await processFiles();
 
   return (
-    <main className="container mx-auto px-4 py-8">
-      <h1 className="text-4xl font-bold mb-8">Upload Results</h1>
+    <main className="py-4">
+      <h1 className="text-3xl font-bold mb-4">Upload Results</h1>
 
-      <div className="bg-white rounded-lg shadow p-6">
+      <div className="bg-card rounded-2xl p-5">
         <div className="grid grid-cols-2 gap-4 mb-6">
-          <div className="p-4 bg-green-50 rounded">
-            <p className="text-lg font-medium text-green-700">Added</p>
-            <p className="text-3xl font-bold text-green-800">
-              {result.totalAdded}
-            </p>
+          <div className="p-4 border border-line rounded-xl">
+            <p className="text-lg font-medium text-muted">Added</p>
+            <p className="text-3xl font-bold text-ink">{result.totalAdded}</p>
           </div>
-          <div className="p-4 bg-blue-50 rounded">
-            <p className="text-lg font-medium text-blue-700">Updated</p>
-            <p className="text-3xl font-bold text-blue-800">
-              {result.totalUpdated}
-            </p>
+          <div className="p-4 border border-line rounded-xl">
+            <p className="text-lg font-medium text-muted">Updated</p>
+            <p className="text-3xl font-bold text-ink">{result.totalUpdated}</p>
           </div>
         </div>
 
@@ -96,7 +91,10 @@ export default async function UploadPage() {
             <h2 className="text-xl font-semibold mb-3">Errors</h2>
             <ul className="space-y-2">
               {result.errors.map((error, i) => (
-                <li key={i} className="text-red-600 bg-red-50 p-3 rounded">
+                <li
+                  key={i}
+                  className="text-accent border border-accent p-3 rounded-xl"
+                >
                   {error}
                 </li>
               ))}

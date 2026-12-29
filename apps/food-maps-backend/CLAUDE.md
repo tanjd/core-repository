@@ -20,6 +20,17 @@ cross-cutting conventions (Nx, deployment, release process).
   which also fixed a `gosec` G112 finding here (`ReadHeaderTimeout` on the `http.Server` in
   `cmd/main.go`) and four `noctx` findings (`Ping`/`Exec` → `PingContext`/`ExecContext`).
 
+## Google Maps list import
+
+`gmaps/` reads shared lists from Google's undocumented `entitylist/getlist`
+endpoint (ported from the MIT-licensed `bexelbie/gmaps-list-export`). It errors
+rather than returning a partial list, and only calls Google Maps hosts. Places
+are matched across link and CSV imports by the `0x…:0x…` ID in Maps URLs
+(`locations.cid`).
+
+The `/api/...` routes serve the web app; the older `/locations` CRUD routes are
+unused by it. There is no authentication.
+
 ## Known gaps
 
 - Nx's version is gated workspace-wide by this app's Go plugin, `@nx-go/nx-go`: its `@nx/devkit`

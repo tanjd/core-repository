@@ -17,6 +17,7 @@ import (
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/tanjd/core-repository/apps/food-maps-backend/api"
+	"github.com/tanjd/core-repository/apps/food-maps-backend/gmaps"
 	"github.com/tanjd/core-repository/apps/food-maps-backend/handler"
 	"github.com/tanjd/core-repository/apps/food-maps-backend/repository/sqlite"
 	"github.com/tanjd/core-repository/apps/food-maps-backend/service"
@@ -83,6 +84,7 @@ func buildServer(db *sqlite.DB, options *Options) *http.Server {
 	humaAPI := humachi.New(router, huma.DefaultConfig("Food Maps API", "1.0.0"))
 	routes := api.NewRouter(locationHandler, humaAPI)
 	routes.AddLocationRoutes()
+	api.AddCatalogRoutes(humaAPI, handler.NewCatalog(db, gmaps.NewClient(nil)))
 
 	return &http.Server{
 		Addr:              fmt.Sprintf(":%d", options.Port),

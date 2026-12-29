@@ -13,19 +13,16 @@ import (
 	"github.com/tanjd/core-repository/apps/food-maps-backend/repository"
 )
 
-// TxKey is the context key for storing the transaction
-type txKeyType struct{}
-
-var TxKey = txKeyType{}
-
 type DB struct {
 	db *sql.DB
+	// tx is set on the DB inside a Tx, so that its queries use the transaction.
+	tx *sql.Tx
 }
 
 // NewDB creates a new SQLite database connection
 func NewDB(dbPath string) (*DB, error) {
 	log.Debug().Str("path", dbPath).Msg("Opening SQLite database")
-	db, err := sql.Open("sqlite3", dbPath)
+	db, err := sql.Open("sqlite3", dbPath+"?_foreign_keys=on&_busy_timeout=5000&_txlock=immediate")
 	if err != nil {
 		return nil, fmt.Errorf("error opening database: %w", err)
 	}
@@ -35,11 +32,6 @@ func NewDB(dbPath string) (*DB, error) {
 		return nil, fmt.Errorf("error connecting to database: %w", err)
 	}
 	log.Debug().Msg("Successfully connected to database")
-
-	// Enable foreign keys
-	if _, err := db.ExecContext(context.Background(), "PRAGMA foreign_keys = ON"); err != nil {
-		return nil, fmt.Errorf("error enabling foreign keys: %w", err)
-	}
 
 	return &DB{db: db}, nil
 }
@@ -57,7 +49,7 @@ func (s *DB) Close() error {
 // executor returns the appropriate database executor (transaction or database connection)
 // This is used by other functions in the package to handle database operations
 // nolint:unused
-func (s *DB) executor(ctx context.Context) interface {
+func (s *DB) executor(_ context.Context) interface {
 	ExecContext(context.Context, string, ...interface{}) (sql.Result, error)
 	QueryContext(context.Context, string, ...interface{}) (*sql.Rows, error)
 	QueryRowContext(context.Context, string, ...interface{}) *sql.Row
@@ -67,13 +59,10 @@ func (s *DB) executor(ctx context.Context) interface {
 		return nil
 	}
 
-	// Check if we have a transaction in the context
-	if tx, ok := ctx.Value(TxKey).(*sql.Tx); ok && tx != nil {
-		log.Debug().Msg("Using transaction from context")
-		return tx
+	if s.tx != nil {
+		return s.tx
 	}
 
-	log.Debug().Msg("Using database connection")
 	return s.db
 }
 
@@ -111,7 +100,7 @@ func (s *DB) BeginTx(ctx context.Context) (repository.Transaction, error) {
 	}
 
 	return &Tx{
-		DB: s,
+		DB: &DB{db: s.db, tx: tx},
 		tx: tx,
 	}, nil
 }
