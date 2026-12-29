@@ -1,23 +1,51 @@
 @import "tailwindcss";
 
 @theme {
-  --color-page: #faf7f2;
-  --color-card: #ffffff;
-  --color-ink: #241c17;
-  --color-muted: #7a6e65;
-  --color-line: #e9e1d8;
-  --color-accent: #c73a22;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #f6f1e9;
+  --color-card: #fffdf9;
+  --color-ink: #1d1612;
+  --color-muted: #75685e;
+  --color-line: #e7ddd0;
+  --color-accent: #c8321b;
+
+  /* City tiles: each is dark enough, or light enough, for its own text. */
+  --color-chilli: #b92d18;
+  --color-turmeric: #f2b33d;
+  --color-pandan: #1f5c45;
+  --color-plum: #5b2a55;
+  --color-indigo: #24366b;
+
+  --shadow-card:
+    0 1px 2px rgb(60 35 15 / 0.06), 0 8px 24px -12px rgb(60 35 15 / 0.18);
+  --animate-rise: rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes rise {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-page: #16120f;
-    --color-card: #221d19;
-    --color-ink: #f4ede6;
-    --color-muted: #a89b90;
-    --color-line: #372f29;
+    --color-page: #14100d;
+    --color-card: #201a16;
+    --color-ink: #f5eee6;
+    --color-muted: #ac9e91;
+    --color-line: #352c25;
     --color-accent: #ff7a5c;
+    --shadow-card: none;
     color-scheme: dark;
+  }
+
+  /* OpenStreetMap has no dark tiles, so invert the light ones. */
+  .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
   }
 }
 
@@ -26,11 +54,28 @@
   body {
     background: var(--color-page);
     color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   button {
     cursor: pointer;
   }
   dialog {
     color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }

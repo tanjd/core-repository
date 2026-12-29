@@ -3,9 +3,11 @@
 import type { FoodLocation } from "@tanjd/food-maps-data";
 import Link from "next/link";
 import { useState } from "react";
+import { cityColour } from "./city-colour";
 import { matches } from "./place-info";
 import { PlaceList } from "./place-list";
 import { PlaceSheet } from "./place-sheet";
+import { SearchBox } from "./search-box";
 import { usePlaces } from "./use-places";
 
 /** Countries and their cities, most recently touched first. */
@@ -30,14 +32,23 @@ export function Home({ places: saved }: { places: FoodLocation[] }) {
 
   return (
     <>
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        aria-label="Search all places"
-        placeholder="Search all places"
-        className="mb-5 w-full rounded-xl border border-line bg-card p-3"
-      />
+      <header className="mb-5">
+        <p className="font-display text-4xl leading-none font-extrabold tracking-tight">
+          Where are we
+          <br />
+          <span className="text-accent">eating?</span>
+        </p>
+        <p className="mt-2 text-muted">
+          {places.filter((p) => !p.verdict).length} places left to try
+        </p>
+      </header>
+      <div className="mb-7">
+        <SearchBox
+          label="Search all places"
+          value={query}
+          onChange={setQuery}
+        />
+      </div>
 
       {query.trim() ? (
         found.length ? (
@@ -47,27 +58,38 @@ export function Home({ places: saved }: { places: FoodLocation[] }) {
         )
       ) : (
         [...groupByCountry(places)].map(([country, cities]) => (
-          <section key={country} className="mb-6">
-            <h2 className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">
-              {country}
-            </h2>
+          <section key={country} className="mb-8">
+            <h2 className="mb-3 text-lg font-bold">{country}</h2>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {[...cities].map(([city, list]) => (
-                <li key={city}>
-                  <Link
-                    href={`/locations/${encodeURIComponent(country)}/${encodeURIComponent(city)}`}
-                    className="flex h-full flex-col justify-between gap-4 rounded-2xl bg-card p-4"
-                  >
-                    <span className="text-xl font-bold capitalize">{city}</span>
-                    <span className="text-sm text-muted">
-                      <span className="font-semibold text-accent">
-                        {list.filter((p) => !p.verdict).length} to try
-                      </span>{" "}
-                      of {list.length}
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              {[...cities].map(([city, list]) => {
+                const toTry = list.filter((p) => !p.verdict).length;
+                return (
+                  <li key={city}>
+                    <Link
+                      href={`/locations/${encodeURIComponent(country)}/${encodeURIComponent(city)}`}
+                      className={`relative flex h-40 flex-col justify-between overflow-hidden rounded-3xl p-4 shadow-card transition-transform active:scale-95 sm:hover:-translate-y-1 ${cityColour(city)}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -right-2 -bottom-8 font-display text-[9rem] leading-none font-extrabold uppercase opacity-15"
+                      >
+                        {city[0]}
+                      </span>
+                      <span className="font-display text-2xl leading-tight font-bold capitalize">
+                        {city}
+                      </span>
+                      <span>
+                        <span className="block font-display text-3xl font-extrabold">
+                          {toTry}
+                        </span>
+                        <span className="text-sm opacity-90">
+                          to try of {list.length}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))

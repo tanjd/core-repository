@@ -63,7 +63,7 @@ export default function MapView({
         radius: 10,
         weight: 2,
         color: "#fff",
-        fillColor: place.verdict ? "#6b625b" : "#c73a22",
+        fillColor: place.verdict ? "#6b625b" : "#c8321b",
         fillOpacity: 1,
       })
         .bindTooltip(label)
@@ -77,7 +77,7 @@ export default function MapView({
     <>
       <div
         ref={element}
-        className="isolate h-[65dvh] overflow-hidden rounded-2xl"
+        className="isolate h-[65dvh] overflow-hidden rounded-3xl shadow-card"
       />
       <p className="mt-2 text-sm text-muted">
         Red: to try. Grey: been.

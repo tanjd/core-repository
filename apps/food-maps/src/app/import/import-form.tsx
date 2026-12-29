@@ -5,9 +5,9 @@ import { useActionState } from "react";
 import { importAction, type ImportState } from "./actions";
 import { Summary } from "./summary";
 
-const input = "w-full min-w-0 rounded-xl border border-line bg-page p-3";
+const input = "w-full min-w-0 rounded-2xl border border-line bg-page p-3";
 const button =
-  "rounded-xl bg-accent px-4 py-3 font-semibold text-page disabled:opacity-50";
+  "rounded-full bg-accent px-4 py-3 font-semibold text-page disabled:opacity-50";
 
 export function ImportForm({ onNavigate }: { onNavigate: () => void }) {
   const [state, action, pending] = useActionState(

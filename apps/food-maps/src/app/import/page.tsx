@@ -17,13 +17,13 @@ export default async function ListsPage() {
 
   return (
     <main>
-      <h1 className="mb-4 text-3xl font-bold">Manage lists</h1>
+      <h1 className="mb-4 text-4xl font-extrabold">Manage lists</h1>
       {lists.length === 0 ? (
-        <p className="text-muted">No lists yet. Tap + to add one.</p>
+        <p className="text-muted">No lists yet. Tap “Add list” to add one.</p>
       ) : (
         <ul className="space-y-3">
           {lists.map((list) => (
-            <li key={list.id} className="rounded-2xl bg-card p-4">
+            <li key={list.id} className="rounded-3xl bg-card p-5 shadow-card">
               <p className="font-semibold">{list.title}</p>
               <p className="mb-2 text-sm text-muted">
                 {list.city}, {list.country} · {list.placeCount} places

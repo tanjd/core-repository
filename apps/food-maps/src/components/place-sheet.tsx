@@ -1,10 +1,13 @@
 "use client";
 
 import type { FoodLocation, PlaceUpdate } from "@tanjd/food-maps-data";
+import { DirectionsIcon, PinIcon } from "./icons";
 import { directionsUrl, verdicts } from "./place-info";
 import { Sheet } from "./sheet";
 
-const field = "w-full rounded-xl border border-line bg-page p-3";
+const field = "mt-1 w-full rounded-2xl border border-line bg-page p-4";
+const action =
+  "flex flex-1 items-center justify-center gap-2 rounded-full px-3 py-4 font-semibold whitespace-nowrap";
 
 export function PlaceSheet({
   place,
@@ -33,23 +36,25 @@ export function PlaceSheet({
           href={directionsUrl(place)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 rounded-xl bg-accent p-3 text-center font-semibold text-page"
+          className={`${action} bg-accent text-page`}
         >
+          <DirectionsIcon />
           Directions
         </a>
         <a
           href={place.googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-1 rounded-xl border border-line p-3 text-center font-semibold"
+          className={`${action} border border-line`}
         >
+          <PinIcon />
           Open in Maps
         </a>
       </div>
 
       <fieldset className="mb-4">
         <legend className="mb-1 text-sm text-muted">Been here?</legend>
-        <div className="flex gap-2">
+        <div className="flex gap-1 rounded-full bg-page p-1">
           {verdicts.map(({ value, label }) => {
             const chosen = place.verdict === value;
             return (
@@ -59,7 +64,7 @@ export function PlaceSheet({
                 aria-pressed={chosen}
                 // Tapping the chosen one again marks the place as not visited.
                 onClick={() => onSave({ verdict: chosen ? "" : value })}
-                className={`flex-1 rounded-xl border p-3 ${chosen ? "border-ink bg-ink text-page" : "border-line"}`}
+                className={`flex-1 rounded-full py-3 font-medium transition-colors ${chosen ? "bg-ink text-page" : ""}`}
               >
                 {label}
               </button>

@@ -24,7 +24,7 @@ export default async function HomePage() {
         </p>
       ) : places.length === 0 ? (
         <p className="py-8 text-center text-muted">
-          No places yet. Tap + to add a Google Maps list.
+          No places yet. Tap “Add list” to bring in a Google Maps list.
         </p>
       ) : (
         <Home places={places} />

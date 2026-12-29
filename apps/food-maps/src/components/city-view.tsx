@@ -6,12 +6,13 @@ import { useState } from "react";
 import { matches } from "./place-info";
 import { PlaceList } from "./place-list";
 import { PlaceSheet } from "./place-sheet";
+import { SearchBox } from "./search-box";
 import { usePlaces } from "./use-places";
 
 const MapView = dynamic(() => import("./map-view"), { ssr: false });
 
 const chip = (on: boolean) =>
-  `shrink-0 rounded-full border px-4 py-2 text-sm ${on ? "border-ink bg-ink text-page" : "border-line bg-card"}`;
+  `shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${on ? "border-ink bg-ink text-page" : "border-line bg-card"}`;
 
 export function CityView({ places: saved }: { places: FoodLocation[] }) {
   const { places, open, setOpen, save, error } = usePlaces(saved);
@@ -33,27 +34,21 @@ export function CityView({ places: saved }: { places: FoodLocation[] }) {
 
   return (
     <>
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        aria-label="Search this city"
-        placeholder="Search this city"
-        className="mb-3 w-full rounded-xl border border-line bg-card p-3"
-      />
-
-      <div className="mb-3 flex rounded-xl bg-line p-1">
-        {(["list", "map"] as const).map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={view === name}
-            onClick={() => setView(name)}
-            className={`flex-1 rounded-lg py-2 capitalize ${view === name ? "bg-card font-semibold" : ""}`}
-          >
-            {name}
-          </button>
-        ))}
+      <div className="sticky top-0 z-10 -mx-5 mb-3 space-y-3 bg-page/90 px-5 py-3 backdrop-blur">
+        <SearchBox label="Search this city" value={query} onChange={setQuery} />
+        <div className="flex rounded-full bg-line p-1">
+          {(["list", "map"] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={view === name}
+              onClick={() => setView(name)}
+              className={`flex-1 rounded-full py-2 font-medium capitalize transition-colors ${view === name ? "bg-card shadow-card" : "text-muted"}`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="mb-3 flex gap-2 overflow-x-auto pb-1">

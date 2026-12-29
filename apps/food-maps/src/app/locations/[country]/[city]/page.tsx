@@ -1,6 +1,8 @@
 import { ApiClient } from "@tanjd/food-maps-data";
 import Link from "next/link";
+import { cityColour } from "../../../../components/city-colour";
 import { CityView } from "../../../../components/city-view";
+import { BackIcon } from "../../../../components/icons";
 
 interface PageProps {
   params: Promise<{
@@ -19,12 +21,23 @@ export default async function CityPage({ params }: PageProps) {
 
   return (
     <main>
-      <h1 className="mb-4 flex items-center gap-2 text-3xl font-bold capitalize">
-        <Link href="/" aria-label="All cities" className="px-1 text-muted">
-          ‹
+      <header
+        className={`mb-1 flex items-center gap-4 rounded-3xl p-4 ${cityColour(decodedCity)}`}
+      >
+        <Link
+          href="/"
+          aria-label="All cities"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black/20"
+        >
+          <BackIcon />
         </Link>
-        {decodedCity}
-      </h1>
+        <div className="min-w-0">
+          <h1 className="truncate text-3xl leading-tight font-extrabold capitalize">
+            {decodedCity}
+          </h1>
+          <p className="text-sm opacity-90">{decodeURIComponent(country)}</p>
+        </div>
+      </header>
       <CityView places={locations} />
     </main>
   );
